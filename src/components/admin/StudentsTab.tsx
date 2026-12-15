@@ -178,26 +178,28 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
       )}
 
       {/* Search & Level Filter */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center p-4 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <Search className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by full name, matric number, or Gmail..."
-            className="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:border-[#0A2342]"
+            className="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm placeholder-[#64748B] focus:outline-none focus:border-[#0B1F3A]"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200 overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-[#E2E8F0] overflow-x-auto">
           {['ALL', ...ACADEMIC_LEVELS].map((lvl) => (
             <button
               key={lvl}
               type="button"
               onClick={() => setLevelFilter(lvl)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                levelFilter === lvl ? 'bg-[#0A2342] text-white' : 'text-slate-600 hover:text-[#0A2342]'
+                levelFilter === lvl
+                  ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                  : 'text-[#334155] hover:text-[#0B1F3A]'
               }`}
             >
               {lvl === 'ALL' ? 'All Levels' : lvl}
@@ -207,11 +209,11 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
       </div>
 
       {/* Students Table */}
-      <div className="rounded-xl bg-white border border-[#0A2342]/15 overflow-hidden">
+      <div className="rounded-xl bg-white border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#0A2342]/15 text-xs font-semibold text-[#0A2342] bg-[#F4F7FB]">
+              <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#0B1F3A] bg-[#F5F7FA]">
                 <th className="py-3.5 px-4">Full Name</th>
                 <th className="py-3.5 px-4">Level</th>
                 <th className="py-3.5 px-4">Matric Number</th>
@@ -219,30 +221,30 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E2E8F0] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-slate-500">
+                  <td colSpan={5} className="py-10 text-center text-[#334155]">
                     No registered students match your search or level filter.
                   </td>
                 </tr>
               ) : (
                 filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#F4F7FB]/60">
-                    <td className="py-3 px-4 font-medium text-slate-900">{s.full_name}</td>
-                    <td className="py-3 px-4 text-slate-700 font-mono tabular-nums">{s.level}</td>
-                    <td className="py-3 px-4 text-[#0A2342] font-semibold font-mono tabular-nums">
+                  <tr key={s.id} className="hover:bg-[#F5F7FA]/70">
+                    <td className="py-3 px-4 font-semibold text-[#0B1F3A]">{s.full_name}</td>
+                    <td className="py-3 px-4 text-[#334155] font-mono tabular-nums">{s.level}</td>
+                    <td className="py-3 px-4 text-[#0B1F3A] font-semibold font-mono tabular-nums">
                       {s.matric_number}
                     </td>
-                    <td className="py-3 px-4 text-slate-600">{s.email}</td>
+                    <td className="py-3 px-4 text-[#334155]">{s.email}</td>
                     <td className="py-3 px-4">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => openEdit(s)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 text-xs text-slate-700 hover:border-[#0A2342] hover:text-[#0A2342] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
                         >
-                          <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Edit3 className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                           <span>Edit</span>
                         </button>
                         <button
@@ -251,15 +253,15 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
                             setResetTarget(s);
                             setNewPassword('');
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#0A2342]/40 text-xs text-[#0A2342] font-medium hover:bg-[#F4F7FB] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-white border border-[#0B1F3A] text-xs text-[#0B1F3A] font-semibold hover:bg-[#F5F7FA] cursor-pointer"
                         >
-                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <KeyRound className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                           <span>Reset Password</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(s)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-red-300 text-xs text-red-700 hover:bg-red-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-white border border-red-300 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Delete</span>
@@ -276,29 +278,29 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
 
       {/* Edit Student Modal */}
       {editStudent && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="max-w-md w-full p-6 rounded-xl bg-white border border-[#0A2342]/30 shadow-xl space-y-4"
+            className="max-w-md w-full p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xl space-y-4"
           >
-            <h3 className="text-lg font-bold text-[#0A2342]">Edit Student Profile</h3>
+            <h3 className="text-lg font-bold text-[#0B1F3A]">Edit Student Profile</h3>
             <div>
-              <label className="block text-xs text-slate-700 mb-1">Full Name</label>
+              <label className="block text-xs font-semibold text-[#0B1F3A] mb-1">Full Name</label>
               <input
                 type="text"
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-700 mb-1">Level</label>
+                <label className="block text-xs font-semibold text-[#0B1F3A] mb-1">Level</label>
                 <select
                   value={editLevel}
                   onChange={(e) => setEditLevel(e.target.value as AcademicLevel)}
-                  className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
                 >
                   {ACADEMIC_LEVELS.map((l) => (
                     <option key={l} value={l}>
@@ -308,13 +310,13 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-700 mb-1">Matric Number</label>
+                <label className="block text-xs font-semibold text-[#0B1F3A] mb-1">Matric Number</label>
                 <input
                   type="text"
                   required
                   value={editMatric}
                   onChange={(e) => setEditMatric(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+                  className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
                 />
               </div>
             </div>
@@ -322,14 +324,14 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
               <button
                 type="button"
                 onClick={() => setEditStudent(null)}
-                className="px-4 py-2 rounded-md border border-[#0A2342] text-xs font-semibold text-[#0A2342] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
                 {savingEdit ? 'Saving...' : 'Save Changes'}
               </button>
@@ -340,17 +342,17 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
 
       {/* Reset Password Modal */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#0A2342]/30 shadow-xl space-y-5">
+        <div className="fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-center justify-center p-4">
+          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xl space-y-5">
             <div>
-              <h3 className="text-lg font-bold text-[#0A2342]">Reset Student Password</h3>
-              <p className="text-xs text-slate-600 mt-1">
+              <h3 className="text-lg font-bold text-[#0B1F3A]">Reset Student Password</h3>
+              <p className="text-xs text-[#334155] mt-1">
                 {resetTarget.full_name} ({resetTarget.matric_number}) · {resetTarget.email}
               </p>
             </div>
 
             <form onSubmit={handleDirectPasswordReset} className="space-y-3">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-semibold text-[#0B1F3A]">
                 Set New Password Directly (min. 8 characters)
               </label>
               <input
@@ -360,26 +362,26 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
               <button
                 type="submit"
                 disabled={resetting}
-                className="w-full py-2.5 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                className="w-full py-2.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
                 {resetting ? 'Updating...' : 'Apply New Password'}
               </button>
             </form>
 
-            <div className="border-t border-slate-200 pt-4 space-y-2.5">
-              <p className="text-xs text-slate-600">Or send a password recovery email to their Gmail:</p>
+            <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
+              <p className="text-xs text-[#334155]">Or send a password recovery email to their Gmail:</p>
               <button
                 type="button"
                 disabled={resetting}
                 onClick={handleSendResetEmail}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md border border-[#0A2342] text-[#0A2342] text-xs font-semibold hover:bg-[#F4F7FB] cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] text-xs font-semibold hover:bg-[#F5F7FA] cursor-pointer"
               >
-                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <Mail className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                 <span>Send Reset Email to {resetTarget.email}</span>
               </button>
             </div>
@@ -388,7 +390,7 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="px-4 py-2 rounded-md border border-slate-300 text-xs text-slate-700 cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
               >
                 Close
               </button>
@@ -399,19 +401,19 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-center justify-center p-4">
           <div className="max-w-md w-full p-6 rounded-xl bg-white border border-red-300 shadow-xl space-y-4">
             <h3 className="text-lg font-bold text-red-700">Delete Student Account?</h3>
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-[#334155]">
               This will permanently remove{' '}
-              <span className="font-semibold text-[#0A2342]">{deleteTarget.full_name}</span> (
+              <span className="font-semibold text-[#0B1F3A]">{deleteTarget.full_name}</span> (
               {deleteTarget.matric_number}) and all their exam submissions and results.
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-md border border-[#0A2342] text-xs font-semibold text-[#0A2342] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
               >
                 Cancel
               </button>

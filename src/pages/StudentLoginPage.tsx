@@ -106,16 +106,16 @@ export function StudentLoginPage() {
   return (
     <BrandShell>
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="p-6 sm:p-8 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/20">
+        <div className="p-6 sm:p-8 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-[#0A2342] text-white">
+            <div className="p-2.5 rounded-lg bg-[#0B1F3A] text-[#C9A227]">
               {forgotMode ? <KeyRound className="w-5 h-5" aria-hidden="true" /> : <LogIn className="w-5 h-5" aria-hidden="true" />}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#0A2342]">
+              <h1 className="text-2xl font-bold text-[#0B1F3A]">
                 {forgotMode ? 'Reset Student Password' : 'Student Login'}
               </h1>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-[#334155] mt-0.5">
                 {forgotMode
                   ? 'Receive a password recovery link via Gmail'
                   : 'Sign in with your registered Gmail and password'}
@@ -128,7 +128,7 @@ export function StudentLoginPage() {
               role="alert"
               className="mt-6 p-3.5 rounded-lg bg-red-50 border border-red-300 text-red-800 text-sm flex items-start gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -138,7 +138,7 @@ export function StudentLoginPage() {
               role="status"
               className="mt-6 p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm flex items-start gap-2.5"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{resetStatus}</span>
             </div>
           )}
@@ -146,7 +146,7 @@ export function StudentLoginPage() {
           {!forgotMode ? (
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="login-email" className="block text-sm font-medium text-[#0A2342] mb-1.5">
+                <label htmlFor="login-email" className="block text-sm font-medium text-[#0B1F3A] mb-1.5">
                   Gmail Address
                 </label>
                 <input
@@ -156,13 +156,13 @@ export function StudentLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="candidate@gmail.com"
-                  className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#0A2342]"
+                  className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="login-password" className="block text-sm font-medium text-[#0A2342]">
+                  <label htmlFor="login-password" className="block text-sm font-medium text-[#0B1F3A]">
                     Password
                   </label>
                   <button
@@ -173,7 +173,7 @@ export function StudentLoginPage() {
                       setError(null);
                       setResetStatus(null);
                     }}
-                    className="text-xs font-semibold text-[#0A2342] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#0B1F3A] hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -186,12 +186,12 @@ export function StudentLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full px-3.5 py-2.5 pr-10 rounded-md bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#0A2342]"
+                    className="w-full px-3.5 py-2.5 pr-10 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#0A2342]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#334155] hover:text-[#0B1F3A]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -202,7 +202,7 @@ export function StudentLoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 px-4 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] disabled:opacity-50 transition-colors cursor-pointer"
+                className="w-full py-3 px-4 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {submitting ? 'Signing In...' : 'Sign In'}
               </button>
@@ -210,7 +210,7 @@ export function StudentLoginPage() {
           ) : (
             <form onSubmit={handleForgotPassword} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="reset-email" className="block text-sm font-medium text-[#0A2342] mb-1.5">
+                <label htmlFor="reset-email" className="block text-sm font-medium text-[#0B1F3A] mb-1.5">
                   Registered Gmail Address
                 </label>
                 <input
@@ -220,14 +220,14 @@ export function StudentLoginPage() {
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="candidate@gmail.com"
-                  className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#0A2342]"
+                  className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={resetSending}
-                className="w-full py-3 px-4 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] disabled:opacity-50 transition-colors cursor-pointer"
+                className="w-full py-3 px-4 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {resetSending ? 'Sending Link...' : 'Send Password Reset Email'}
               </button>
@@ -239,16 +239,16 @@ export function StudentLoginPage() {
                   setError(null);
                   setResetStatus(null);
                 }}
-                className="w-full py-2.5 px-4 rounded-md border border-[#0A2342] text-[#0A2342] text-sm font-semibold hover:bg-white transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] text-sm font-semibold hover:bg-[#F5F7FA] transition-colors cursor-pointer"
               >
                 Back to Student Login
               </button>
             </form>
           )}
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-[#334155]">
             New candidate?{' '}
-            <Link to="/student/signup" className="text-[#0A2342] font-semibold hover:underline">
+            <Link to="/student/signup" className="text-[#0B1F3A] font-semibold hover:underline">
               Create student account
             </Link>
           </p>

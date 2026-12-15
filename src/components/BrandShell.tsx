@@ -23,16 +23,16 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
 
   const navLinkClass = (path: string) => {
     const active = location.pathname === path;
-    return `text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+    return `text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 pb-1 ${
       active
-        ? 'text-[#0A2342] font-semibold underline underline-offset-8 decoration-2 decoration-[#0A2342]'
-        : 'text-slate-600 hover:text-[#0A2342]'
+        ? 'text-[#0B1F3A] font-semibold border-b-2 border-[#C9A227]'
+        : 'text-[#334155] hover:text-[#0B1F3A]'
     }`;
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-800">
-      <header className="sticky top-0 z-40 border-b border-[#0A2342]/15 bg-white/95 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col bg-white text-[#334155]">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Title & Motto directly underneath */}
           <Link
@@ -40,12 +40,12 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
             onClick={(e) => {
               if (lockNavigation) e.preventDefault();
             }}
-            className="flex flex-col shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2342] rounded"
+            className="flex flex-col items-start shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] rounded"
           >
-            <span className="text-base sm:text-lg lg:text-xl font-bold text-[#0A2342] whitespace-nowrap leading-tight">
+            <span className="text-base sm:text-lg lg:text-xl font-bold text-[#0B1F3A] whitespace-nowrap leading-tight">
               TEEKAY EDUCATION CONSULT
             </span>
-            <span className="font-script text-lg sm:text-xl text-[#0A2342] leading-snug mt-0.5">
+            <span className="font-script text-lg sm:text-xl text-[#0B1F3A] leading-snug mt-0.5 border-b-2 border-[#C9A227] pb-0.5">
               Impacting Lives
             </span>
           </Link>
@@ -93,7 +93,7 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
               {role === 'none' ? (
                 <Link
                   to="/student/signup"
-                  className="px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0A2342] text-white hover:bg-[#133563] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A2342]"
+                  className="px-5 py-2.5 text-sm font-semibold rounded-md bg-[#0B1F3A] text-white hover:bg-[#143159] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]"
                 >
                   Register Candidate
                 </Link>
@@ -101,9 +101,9 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md border border-[#0A2342] text-[#0A2342] hover:bg-[#F4F7FB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] hover:bg-[#F5F7FA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <LogOut className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                   <span>Sign Out</span>
                 </button>
               )}
@@ -114,7 +114,7 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden p-2.5 rounded-md border border-[#0A2342]/25 text-[#0A2342] hover:bg-[#F4F7FB]"
+              className="md:hidden p-2.5 rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] hover:bg-[#F5F7FA]"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -125,11 +125,11 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
 
         {/* Mobile Drawer */}
         {!lockNavigation && mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#0A2342]/15 bg-[#F4F7FB] px-4 py-4 space-y-3">
+          <div className="md:hidden border-t border-[#E2E8F0] bg-[#F5F7FA] px-4 py-4 space-y-3">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+              className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
             >
               Home
             </Link>
@@ -138,14 +138,14 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
                 <Link
                   to="/student/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                  className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/results"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                  className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
                 >
                   Results
                 </Link>
@@ -155,7 +155,7 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
               <Link
                 to="/admin/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
               >
                 Admin Console
               </Link>
@@ -165,21 +165,21 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
                 <Link
                   to="/student/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                  className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
                 >
                   Student Login
                 </Link>
                 <Link
                   to="/student/signup"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                  className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
                 >
                   Student Sign Up
                 </Link>
                 <Link
                   to="/admin/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm font-medium text-slate-700 hover:text-[#0A2342]"
+                  className="block py-2 text-sm font-medium text-[#334155] hover:text-[#0B1F3A]"
                 >
                   Admin Portal
                 </Link>
@@ -189,7 +189,7 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full text-left py-2 text-sm font-semibold text-[#0A2342]"
+                className="w-full text-left py-2 text-sm font-semibold text-[#0B1F3A]"
               >
                 Sign Out
               </button>
@@ -198,34 +198,34 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 bg-white">{children}</main>
 
       {!hideFooter && (
-        <footer className="border-t border-[#0A2342]/15 bg-[#F4F7FB]">
+        <footer className="border-t border-[#E2E8F0] bg-[#F5F7FA]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <p className="text-base font-bold text-[#0A2342]">
+            <div className="flex flex-col items-start">
+              <p className="text-base font-bold text-[#0B1F3A]">
                 TEEKAY EDUCATION CONSULT
               </p>
-              <p className="font-script text-2xl text-[#0A2342] mt-1 leading-snug">
+              <p className="font-script text-2xl text-[#0B1F3A] mt-1 leading-snug border-b-2 border-[#C9A227] pb-0.5">
                 Impacting Lives
               </p>
-              <p className="text-xs text-slate-600 mt-3">
+              <p className="text-xs text-[#334155] mt-3">
                 © {new Date().getFullYear()} TEEKAY EDUCATION CONSULT. All rights reserved.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm text-slate-600">
-              <Link to="/" className="hover:text-[#0A2342] transition-colors">
+            <div className="flex flex-wrap items-center gap-6 text-sm text-[#334155]">
+              <Link to="/" className="hover:text-[#0B1F3A] font-medium transition-colors">
                 Home
               </Link>
-              <Link to="/student/login" className="hover:text-[#0A2342] transition-colors">
+              <Link to="/student/login" className="hover:text-[#0B1F3A] font-medium transition-colors">
                 Student Login
               </Link>
-              <Link to="/student/signup" className="hover:text-[#0A2342] transition-colors">
+              <Link to="/student/signup" className="hover:text-[#0B1F3A] font-medium transition-colors">
                 Student Sign Up
               </Link>
-              <Link to="/admin/login" className="hover:text-[#0A2342] transition-colors">
+              <Link to="/admin/login" className="hover:text-[#0B1F3A] font-medium transition-colors">
                 Admin Login
               </Link>
             </div>

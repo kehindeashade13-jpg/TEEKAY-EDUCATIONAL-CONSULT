@@ -9,17 +9,18 @@ export function LandingPage() {
   return (
     <BrandShell>
       {/* Hero Section */}
-      <section className="border-b border-[#0A2342]/15 bg-white">
+      <section className="border-b border-[#E2E8F0] bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
-          <p className="text-xs font-semibold tracking-widest text-[#0A2342] uppercase">
+          <p className="text-xs font-semibold tracking-widest text-[#0B1F3A] uppercase">
             Computer-Based Examination Portal
           </p>
-          <h1 className="mt-4 text-3xl sm:text-5xl font-bold tracking-tight text-[#0A2342] leading-[1.12] [text-wrap:balance]">
+          <div className="w-16 h-0.5 bg-[#C9A227] mx-auto mt-3" aria-hidden="true" />
+          <h1 className="mt-5 text-3xl sm:text-5xl font-bold tracking-tight text-[#0B1F3A] leading-[1.12] [text-wrap:balance]">
             Precision Academic Testing Built for Integrity
           </h1>
-          <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          <p className="mt-5 text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl mx-auto">
             Welcome to the official examination platform of{' '}
-            <span className="text-[#0A2342] font-semibold">TEEKAY EDUCATION CONSULT</span>.
+            <span className="text-[#0B1F3A] font-semibold">TEEKAY EDUCATION CONSULT</span>.
             Registered candidates complete four timed, randomized assessments with automatic
             progress protection and verified administrative result release.
           </p>
@@ -28,31 +29,31 @@ export function LandingPage() {
             {role === 'student' ? (
               <Link
                 to="/student/dashboard"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] transition-colors whitespace-nowrap"
               >
                 <span>Go to Student Dashboard</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
               </Link>
             ) : role === 'admin' ? (
               <Link
                 to="/admin/dashboard"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] transition-colors whitespace-nowrap"
               >
                 <span>Open Admin Console</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/student/signup"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] transition-colors whitespace-nowrap"
                 >
                   <span>Student Sign Up</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/student/login"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md border border-[#0A2342] text-[#0A2342] font-semibold text-sm hover:bg-[#F4F7FB] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] font-semibold text-sm hover:bg-[#F5F7FA] transition-colors whitespace-nowrap"
                 >
                   <span>Student Login</span>
                 </Link>
@@ -60,14 +61,14 @@ export function LandingPage() {
             )}
           </div>
 
-          <div className="mt-10 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-600">
+          <div className="mt-10 pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#334155]">
             <span>100L – 500L Candidates</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#C9A227]">·</span>
             <span>4 Core Courses</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#C9A227]">·</span>
             <span>Server-Enforced Timing</span>
-            <span aria-hidden="true">·</span>
-            <Link to="/admin/login" className="text-[#0A2342] font-semibold hover:underline">
+            <span aria-hidden="true" className="text-[#C9A227]">·</span>
+            <Link to="/admin/login" className="text-[#0B1F3A] font-semibold hover:underline">
               Administrator Sign In
             </Link>
           </div>
@@ -75,53 +76,53 @@ export function LandingPage() {
       </section>
 
       {/* Assessment Protocol Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-white">
         <div className="max-w-2xl">
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2342] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F3A] tracking-tight">
             Examination Standards & Candidate Workflow
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#334155] text-sm sm:text-base">
             Designed to deliver seamless online testing while protecting question integrity and grading fairness.
           </p>
         </div>
 
         <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
-            <BookOpenCheck className="w-6 h-6 text-[#0A2342]" aria-hidden="true" />
-            <h3 className="mt-4 text-base font-semibold text-[#0A2342]">
+          <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+            <BookOpenCheck className="w-6 h-6 text-[#C9A227]" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">
               01. Candidate Registration
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-[#334155] leading-relaxed">
               Sign up once with your full name, academic level (100L–500L), unique matriculation number, and Gmail address.
             </p>
           </div>
 
-          <div className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
-            <Clock className="w-6 h-6 text-[#0A2342]" aria-hidden="true" />
-            <h3 className="mt-4 text-base font-semibold text-[#0A2342]">
+          <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+            <Clock className="w-6 h-6 text-[#C9A227]" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">
               02. Live Auto-Save & Timing
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-[#334155] leading-relaxed">
               Responses auto-save continuously across refreshes, backed by a server-verified countdown and automatic submission at zero.
             </p>
           </div>
 
-          <div className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
-            <ShieldCheck className="w-6 h-6 text-[#0A2342]" aria-hidden="true" />
-            <h3 className="mt-4 text-base font-semibold text-[#0A2342]">
+          <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+            <ShieldCheck className="w-6 h-6 text-[#C9A227]" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">
               03. Protected Assessment
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-[#334155] leading-relaxed">
               Question and option orders are randomized per student, with copy/paste blocking, tab-switch alerts, and server-side grading.
             </p>
           </div>
 
-          <div className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
-            <Award className="w-6 h-6 text-[#0A2342]" aria-hidden="true" />
-            <h3 className="mt-4 text-base font-semibold text-[#0A2342]">
+          <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+            <Award className="w-6 h-6 text-[#C9A227]" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">
               04. Controlled Result Release
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-[#334155] leading-relaxed">
               Scores remain sealed in the database until published by the administrator, then appear across all 4 courses on your Results page.
             </p>
           </div>

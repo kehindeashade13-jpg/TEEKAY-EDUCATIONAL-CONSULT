@@ -275,11 +275,11 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
   return (
     <div className="space-y-8">
       {/* Course selector */}
-      <div className="p-5 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-4">
+      <div className="p-5 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-[#0A2342]">Select Course</h2>
-            <p className="text-xs text-slate-600">
+            <h2 className="text-base font-bold text-[#0B1F3A]">Select Course</h2>
+            <p className="text-xs text-[#334155]">
               Choose one of the 4 courses or type a different course code and title
             </p>
           </div>
@@ -287,7 +287,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
             aria-label="Select Course"
             value={isCustomCourseMode ? CUSTOM_COURSE_OPTION : selectedCourseId}
             onChange={(e) => handleCourseDropdownChange(e.target.value)}
-            className="px-3.5 py-2.5 rounded-md bg-white border border-[#0A2342]/30 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+            className="px-3.5 py-2.5 rounded-md bg-white border border-[#0B1F3A]/40 text-[#0B1F3A] font-medium text-sm focus:outline-none focus:border-[#0B1F3A]"
           >
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
@@ -302,17 +302,17 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
         {isCustomCourseMode && (
           <form
             onSubmit={handleSaveCustomCourse}
-            className="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+            className="pt-4 border-t border-[#E2E8F0] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
           >
             <div className="md:col-span-3">
-              <label htmlFor="custom-course-slot" className="block text-xs font-medium text-[#0A2342] mb-1">
+              <label htmlFor="custom-course-slot" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
                 Course Slot (1–4)
               </label>
               <select
                 id="custom-course-slot"
                 value={targetSlotCourseId}
                 onChange={(e) => setTargetSlotCourseId(e.target.value)}
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
               >
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -323,7 +323,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
             </div>
 
             <div className="md:col-span-3">
-              <label htmlFor="custom-course-code" className="block text-xs font-medium text-[#0A2342] mb-1">
+              <label htmlFor="custom-course-code" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
                 Course Code
               </label>
               <input
@@ -333,12 +333,12 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 value={customCourseCode}
                 onChange={(e) => setCustomCourseCode(e.target.value)}
                 placeholder="e.g. GST 101"
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
 
             <div className="md:col-span-4">
-              <label htmlFor="custom-course-title" className="block text-xs font-medium text-[#0A2342] mb-1">
+              <label htmlFor="custom-course-title" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
                 Course Title
               </label>
               <input
@@ -348,7 +348,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 value={customCourseTitle}
                 onChange={(e) => setCustomCourseTitle(e.target.value)}
                 placeholder="e.g. Use of English"
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
 
@@ -356,9 +356,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
               <button
                 type="submit"
                 disabled={savingCustomCourse}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
-                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                <Save className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                 <span>{savingCustomCourse ? 'Saving...' : 'Save Course'}</span>
               </button>
             </div>
@@ -385,9 +385,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
       )}
 
       {/* Input Mode Selector & Creator */}
-      <div className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-6">
+      <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-[#E2E8F0]">
             <button
               type="button"
               onClick={() => {
@@ -395,7 +395,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 setPreviewDrafts(null);
               }}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                mode === 'single' ? 'bg-[#0A2342] text-white' : 'text-slate-600 hover:text-[#0A2342]'
+                mode === 'single'
+                  ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                  : 'text-[#334155] hover:text-[#0B1F3A]'
               }`}
             >
               {editingId ? 'Edit Question' : 'Single Question'}
@@ -408,7 +410,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 setPreviewDrafts(null);
               }}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                mode === 'bulk' ? 'bg-[#0A2342] text-white' : 'text-slate-600 hover:text-[#0A2342]'
+                mode === 'bulk'
+                  ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                  : 'text-[#334155] hover:text-[#0B1F3A]'
               }`}
             >
               Paste in Bulk
@@ -421,7 +425,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 setPreviewDrafts(null);
               }}
               className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                mode === 'file' ? 'bg-[#0A2342] text-white' : 'text-slate-600 hover:text-[#0A2342]'
+                mode === 'file'
+                  ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                  : 'text-[#334155] hover:text-[#0B1F3A]'
               }`}
             >
               Upload File (CSV/Excel/Word/TXT)
@@ -432,7 +438,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
             <button
               type="button"
               onClick={resetSingleForm}
-              className="text-xs text-slate-600 hover:text-[#0A2342] font-medium cursor-pointer"
+              className="text-xs text-[#0B1F3A] hover:underline font-semibold cursor-pointer"
             >
               Cancel Edit
             </button>
@@ -443,13 +449,13 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
         {mode === 'single' && (
           <form onSubmit={handlePreviewSingle} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#0A2342] mb-1.5">Question Text</label>
+              <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">Question Text</label>
               <textarea
                 rows={3}
                 value={qText}
                 onChange={(e) => setQText(e.target.value)}
                 placeholder="Enter the examination question..."
-                className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
 
@@ -467,7 +473,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                         : setOptD;
                 return (
                   <div key={letter}>
-                    <label className="block text-xs font-medium text-[#0A2342] mb-1">
+                    <label className="block text-xs font-semibold text-[#0B1F3A] mb-1">
                       Option {letter}
                     </label>
                     <input
@@ -475,7 +481,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                       value={val}
                       onChange={(e) => setter(e.target.value)}
                       placeholder={`Enter option ${letter}`}
-                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                 );
@@ -484,11 +490,11 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-medium text-[#0A2342]">Correct Answer:</label>
+                <label className="text-xs font-semibold text-[#0B1F3A]">Correct Answer:</label>
                 <select
                   value={correctOpt}
                   onChange={(e) => setCorrectOpt(e.target.value as OptionKey)}
-                  className="px-3 py-2 rounded-md bg-white border border-[#0A2342]/40 text-[#0A2342] font-semibold text-sm focus:outline-none"
+                  className="px-3 py-2 rounded-md bg-white border border-[#0B1F3A]/40 text-[#0B1F3A] font-semibold text-sm focus:outline-none focus:border-[#0B1F3A]"
                 >
                   <option value="A">Option A</option>
                   <option value="B">Option B</option>
@@ -499,9 +505,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] cursor-pointer"
               >
-                <Eye className="w-4 h-4" aria-hidden="true" />
+                <Eye className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                 <span>{editingId ? 'Preview Changes' : 'Preview Before Saving'}</span>
               </button>
             </div>
@@ -511,9 +517,9 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
         {/* Mode 2: Bulk Paste */}
         {mode === 'bulk' && (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
-              <p className="text-[#0A2342] font-semibold">Supported Bulk Format:</p>
-              <pre className="font-mono text-slate-700 whitespace-pre-wrap">
+            <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#334155] space-y-1">
+              <p className="text-[#0B1F3A] font-semibold">Supported Bulk Format:</p>
+              <pre className="font-mono text-[#334155] whitespace-pre-wrap">
 {`1. What is the powerhouse of the cell?
 A) Nucleus
 B) Mitochondrion
@@ -528,16 +534,16 @@ Answer: B`}
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               placeholder="Paste multiple questions here..."
-              className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
             />
 
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleParseBulk}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] cursor-pointer"
               >
-                <Eye className="w-4 h-4" aria-hidden="true" />
+                <Eye className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                 <span>Parse & Preview Questions</span>
               </button>
             </div>
@@ -547,9 +553,9 @@ Answer: B`}
         {/* Mode 3: File Upload */}
         {mode === 'file' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
-              <p className="text-[#0A2342] font-semibold flex items-center gap-1.5">
-                <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+            <div className="p-4 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#334155] space-y-1">
+              <p className="text-[#0B1F3A] font-semibold flex items-center gap-1.5">
+                <FileSpreadsheet className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                 <span>Accepted Formats: .CSV, .XLSX, .XLS, .DOCX, .TXT</span>
               </p>
               <p>
@@ -558,10 +564,10 @@ Answer: B`}
               <p>Word (.docx) & Text (.txt): Same numbered block format as Bulk Paste.</p>
             </div>
 
-            <label className="flex flex-col items-center justify-center p-8 rounded-lg border border-dashed border-[#0A2342]/40 bg-white hover:bg-slate-50 cursor-pointer transition-colors">
-              <Upload className="w-7 h-7 text-[#0A2342] mb-2" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[#0A2342]">Click to upload question file</span>
-              <span className="text-xs text-slate-500 mt-1">.csv, .xlsx, .xls, .docx, or .txt</span>
+            <label className="flex flex-col items-center justify-center p-8 rounded-lg border border-dashed border-[#0B1F3A]/40 bg-white hover:bg-[#F5F7FA] cursor-pointer transition-colors">
+              <Upload className="w-7 h-7 text-[#C9A227] mb-2" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[#0B1F3A]">Click to upload question file</span>
+              <span className="text-xs text-[#334155] mt-1">.csv, .xlsx, .xls, .docx, or .txt</span>
               <input
                 type="file"
                 accept=".csv,.xlsx,.xls,.docx,.txt"
@@ -574,14 +580,14 @@ Answer: B`}
 
         {/* Preview Stage */}
         {previewDrafts && previewDrafts.length > 0 && (
-          <div className="pt-6 border-t border-[#0A2342]/20 space-y-4">
+          <div className="pt-6 border-t border-[#E2E8F0] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#0A2342]">
+                <h3 className="text-base font-bold text-[#0B1F3A]">
                   Preview Before Saving ({previewDrafts.length}{' '}
                   {previewDrafts.length === 1 ? 'Question' : 'Questions'})
                 </h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-[#334155]">
                   Review each item carefully before committing to the course question bank.
                 </p>
               </div>
@@ -589,7 +595,7 @@ Answer: B`}
                 <button
                   type="button"
                   onClick={() => setPreviewDrafts(null)}
-                  className="px-4 py-2 rounded-md border border-[#0A2342] text-[#0A2342] text-xs font-semibold hover:bg-white cursor-pointer"
+                  className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-[#0B1F3A] text-xs font-semibold hover:bg-[#F5F7FA] cursor-pointer"
                 >
                   Discard Preview
                 </button>
@@ -597,9 +603,9 @@ Answer: B`}
                   type="button"
                   disabled={saving}
                   onClick={handleCommitPreview}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  <Plus className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                   <span>{saving ? 'Saving...' : 'Confirm & Save to Course'}</span>
                 </button>
               </div>
@@ -617,11 +623,13 @@ Answer: B`}
               {previewDrafts.map((item, idx) => (
                 <div
                   key={item.tempId}
-                  className="p-4 rounded-lg bg-white border border-slate-200 space-y-2"
+                  className="p-4 rounded-lg bg-white border border-[#E2E8F0] space-y-2"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <p className="text-sm font-medium text-slate-900">
-                      <span className="text-[#0A2342] font-mono font-semibold mr-2">#{idx + 1}</span>
+                    <p className="text-sm font-medium text-[#0B1F3A]">
+                      <span className="text-[#0B1F3A] font-mono font-bold mr-2 border-b-2 border-[#C9A227]">
+                        #{idx + 1}
+                      </span>
                       {item.question_text}
                     </p>
                     <button
@@ -631,7 +639,7 @@ Answer: B`}
                           prev ? prev.filter((x) => x.tempId !== item.tempId) : null
                         )
                       }
-                      className="text-xs text-red-600 hover:underline shrink-0 cursor-pointer"
+                      className="text-xs font-medium text-red-700 hover:underline shrink-0 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -652,8 +660,8 @@ Answer: B`}
                           key={k}
                           className={`px-2.5 py-1.5 rounded border ${
                             isCorrect
-                              ? 'border-[#0A2342] bg-[#0A2342]/10 text-[#0A2342] font-semibold'
-                              : 'border-slate-200 text-slate-600'
+                              ? 'border-[#0B1F3A] border-l-4 border-l-[#C9A227] bg-white text-[#0B1F3A] font-semibold'
+                              : 'border-[#E2E8F0] bg-[#F5F7FA] text-[#334155]'
                           }`}
                         >
                           {k}. {txt} {isCorrect ? '(Correct)' : ''}
@@ -669,17 +677,17 @@ Answer: B`}
       </div>
 
       {/* Saved Questions List */}
-      <div className="p-6 rounded-xl bg-white border border-[#0A2342]/15 space-y-4">
+      <div className="p-6 rounded-xl bg-white border border-[#E2E8F0] space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-[#0A2342]">
+          <h3 className="text-base font-bold text-[#0B1F3A]">
             Saved Questions ({questions.length})
           </h3>
         </div>
 
         {loading ? (
-          <p className="text-sm text-slate-600 py-6">Loading questions...</p>
+          <p className="text-sm text-[#334155] py-6">Loading questions...</p>
         ) : questions.length === 0 ? (
-          <p className="text-sm text-slate-600 py-6">
+          <p className="text-sm text-[#334155] py-6">
             No questions saved for this course yet. Use the form above to add or import questions.
           </p>
         ) : (
@@ -687,26 +695,28 @@ Answer: B`}
             {questions.map((q, idx) => (
               <div
                 key={q.id}
-                className="p-4 rounded-lg bg-[#F4F7FB] border border-slate-200 flex flex-col gap-3"
+                className="p-4 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <p className="text-sm font-medium text-slate-900">
-                    <span className="text-[#0A2342] font-mono font-semibold mr-2">Q{idx + 1}.</span>
+                  <p className="text-sm font-medium text-[#0B1F3A]">
+                    <span className="text-[#0B1F3A] font-mono font-bold mr-2 border-b-2 border-[#C9A227]">
+                      Q{idx + 1}.
+                    </span>
                     {q.question_text}
                   </p>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => startEditQuestion(q)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#0A2342]/40 bg-white text-xs text-[#0A2342] font-medium hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#0B1F3A] bg-white text-xs text-[#0B1F3A] font-semibold hover:bg-[#F5F7FA] cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Edit3 className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                       <span>Edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(q)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-red-300 bg-white text-xs text-red-700 hover:bg-red-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-red-300 bg-white text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Delete</span>
@@ -730,8 +740,8 @@ Answer: B`}
                         key={k}
                         className={`px-3 py-1.5 rounded border ${
                           isCorrect
-                            ? 'border-[#0A2342] bg-[#0A2342]/10 text-[#0A2342] font-semibold'
-                            : 'border-slate-200 bg-white text-slate-600'
+                            ? 'border-[#0B1F3A] border-l-4 border-l-[#C9A227] bg-white text-[#0B1F3A] font-semibold'
+                            : 'border-[#E2E8F0] bg-white text-[#334155]'
                         }`}
                       >
                         {k}) {txt}
@@ -747,20 +757,20 @@ Answer: B`}
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#0A2342]/30 shadow-xl space-y-4">
-            <h3 className="text-lg font-bold text-[#0A2342]">Delete Question?</h3>
-            <p className="text-sm text-slate-600">
+        <div className="fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-center justify-center p-4">
+          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xl space-y-4">
+            <h3 className="text-lg font-bold text-[#0B1F3A]">Delete Question?</h3>
+            <p className="text-sm text-[#334155]">
               This will permanently remove the question from the course bank.
             </p>
-            <p className="text-xs text-slate-700 bg-[#F4F7FB] p-3 rounded border border-slate-200">
+            <p className="text-xs text-[#334155] bg-[#F5F7FA] p-3 rounded border border-[#E2E8F0]">
               {deleteTarget.question_text}
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-md border border-[#0A2342] text-xs font-semibold text-[#0A2342] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
               >
                 Cancel
               </button>

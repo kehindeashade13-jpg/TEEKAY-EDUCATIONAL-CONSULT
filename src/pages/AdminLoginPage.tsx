@@ -57,14 +57,14 @@ export function AdminLoginPage() {
   return (
     <BrandShell>
       <div className="max-w-md mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="p-6 sm:p-8 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/20">
+        <div className="p-6 sm:p-8 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-[#0A2342] text-white">
+            <div className="p-2.5 rounded-lg bg-[#0B1F3A] text-[#C9A227]">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-[#0A2342]">Admin Login</h1>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <h1 className="text-2xl font-bold text-[#0B1F3A]">Admin Login</h1>
+              <p className="text-xs text-[#334155] mt-0.5">
                 Authorized examination administrators only
               </p>
             </div>
@@ -75,14 +75,14 @@ export function AdminLoginPage() {
               role="alert"
               className="mt-6 p-3.5 rounded-lg bg-red-50 border border-red-300 text-red-800 text-sm flex items-start gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleAdminLogin} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="admin-email" className="block text-sm font-medium text-[#0A2342] mb-1.5">
+              <label htmlFor="admin-email" className="block text-sm font-medium text-[#0B1F3A] mb-1.5">
                 Administrator Email
               </label>
               <input
@@ -92,12 +92,12 @@ export function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@teekayconsult.com"
-                className="w-full px-3.5 py-2.5 rounded-md bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#0A2342]"
+                className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
 
             <div>
-              <label htmlFor="admin-password" className="block text-sm font-medium text-[#0A2342] mb-1.5">
+              <label htmlFor="admin-password" className="block text-sm font-medium text-[#0B1F3A] mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -108,12 +108,12 @@ export function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter admin password"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-md bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#0A2342]"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-[#0A2342]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#334155] hover:text-[#0B1F3A]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -124,13 +124,13 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full py-3 px-4 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] disabled:opacity-50 transition-colors cursor-pointer"
             >
               {submitting ? 'Verifying Admin...' : 'Sign In to Admin Console'}
             </button>
           </form>
 
-          <p className="mt-6 text-xs text-slate-600 leading-relaxed border-t border-slate-200 pt-4">
+          <p className="mt-6 text-xs text-[#334155] leading-relaxed border-t border-[#E2E8F0] pt-4">
             Administrator accounts cannot be created through the student sign-up page.
           </p>
         </div>

@@ -116,23 +116,23 @@ export function SubmissionsTab({
       )}
 
       {/* Bulk Publish Controls & Filter */}
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center p-4 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
+      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
         <div className="flex flex-col sm:flex-row gap-3 flex-1">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name or matric..."
-              className="w-full pl-10 pr-3.5 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              className="w-full pl-10 pr-3.5 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
           <select
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+            className="px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
           >
             <option value="ALL">All Levels</option>
             {ACADEMIC_LEVELS.map((l) => (
@@ -148,37 +148,37 @@ export function SubmissionsTab({
             type="button"
             disabled={busyId === 'ALL'}
             onClick={() => handlePublishToggle(null, true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+            <Eye className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
             <span>Publish All</span>
           </button>
           <button
             type="button"
             disabled={busyId === 'ALL'}
             onClick={() => handlePublishToggle(null, false)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#0A2342] text-[#0A2342] bg-white font-semibold text-xs hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#0B1F3A] text-[#0B1F3A] bg-white font-semibold text-xs hover:bg-[#F5F7FA] disabled:opacity-50 cursor-pointer"
           >
-            <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+            <EyeOff className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
             <span>Unpublish All</span>
           </button>
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#0A2342]/40 text-[#0A2342] bg-white font-semibold text-xs hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#0B1F3A] text-[#0B1F3A] bg-white font-semibold text-xs hover:bg-[#F5F7FA] cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
             <span>Export CSV</span>
           </button>
         </div>
       </div>
 
       {/* Submissions Matrix Table */}
-      <div className="rounded-xl bg-white border border-[#0A2342]/15 overflow-hidden">
+      <div className="rounded-xl bg-white border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#0A2342]/15 text-xs font-semibold text-[#0A2342] bg-[#F4F7FB]">
+              <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#0B1F3A] bg-[#F5F7FA]">
                 <th className="py-3.5 px-4">Candidate</th>
                 <th className="py-3.5 px-4">Level</th>
                 <th className="py-3.5 px-4">Matric No.</th>
@@ -190,21 +190,21 @@ export function SubmissionsTab({
                 <th className="py-3.5 px-4 text-right">Result Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-sm">
+            <tbody className="divide-y divide-[#E2E8F0] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={4 + courses.length} className="py-10 text-center text-slate-500">
+                  <td colSpan={4 + courses.length} className="py-10 text-center text-[#334155]">
                     No student submissions found.
                   </td>
                 </tr>
               ) : (
                 filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#F4F7FB]/60">
-                    <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
+                  <tr key={s.id} className="hover:bg-[#F5F7FA]/70">
+                    <td className="py-3 px-4 font-semibold text-[#0B1F3A] whitespace-nowrap">
                       {s.full_name}
                     </td>
-                    <td className="py-3 px-4 text-slate-700 font-mono tabular-nums">{s.level}</td>
-                    <td className="py-3 px-4 text-[#0A2342] font-semibold font-mono tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-[#334155] font-mono tabular-nums">{s.level}</td>
+                    <td className="py-3 px-4 text-[#0B1F3A] font-semibold font-mono tabular-nums whitespace-nowrap">
                       {s.matric_number}
                     </td>
                     {courses.map((c) => {
@@ -213,14 +213,14 @@ export function SubmissionsTab({
                       return (
                         <td key={c.id} className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                           {res ? (
-                            <span className="text-slate-900 font-medium">
+                            <span className="text-[#0B1F3A] font-semibold">
                               {res.score}/{res.total_questions}{' '}
-                              <span className="text-xs text-slate-500">({res.percentage}%)</span>
+                              <span className="text-xs text-[#334155] font-normal">({res.percentage}%)</span>
                             </span>
                           ) : att?.status === 'in_progress' ? (
-                            <span className="text-xs text-amber-700 font-medium">In Progress</span>
+                            <span className="text-xs text-amber-800 font-semibold">In Progress</span>
                           ) : (
-                            <span className="text-xs text-slate-400">—</span>
+                            <span className="text-xs text-[#334155]">—</span>
                           )}
                         </td>
                       );
@@ -232,8 +232,8 @@ export function SubmissionsTab({
                         onClick={() => handlePublishToggle(s.id, !s.results_published)}
                         className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                           s.results_published
-                            ? 'border border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
-                            : 'bg-[#0A2342] text-white hover:bg-[#133563]'
+                            ? 'border border-emerald-700 text-emerald-800 bg-emerald-50 hover:bg-emerald-100'
+                            : 'bg-[#0B1F3A] text-white hover:bg-[#143159]'
                         }`}
                       >
                         {s.results_published ? 'Published · Unpublish' : 'Publish'}

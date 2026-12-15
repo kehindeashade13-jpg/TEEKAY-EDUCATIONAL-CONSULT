@@ -143,14 +143,14 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
       {/* Global Exam Timing & Window Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-5"
+        className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] space-y-5"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <Clock className="w-5 h-5 text-[#0A2342]" aria-hidden="true" />
+            <Clock className="w-5 h-5 text-[#C9A227]" aria-hidden="true" />
             <div>
-              <h2 className="text-lg font-bold text-[#0A2342]">Exam Timing & Schedule Window</h2>
-              <p className="text-xs text-slate-600">
+              <h2 className="text-lg font-bold text-[#0B1F3A]">Exam Timing & Schedule Window</h2>
+              <p className="text-xs text-[#334155]">
                 Choose whether candidates are timed per course or across the entire 4-course exam.
               </p>
             </div>
@@ -159,30 +159,30 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
           >
-            <Save className="w-4 h-4" aria-hidden="true" />
+            <Save className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
             <span>{savingSettings ? 'Saving...' : 'Save Timing Settings'}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#0A2342] mb-1.5">Examination Title</label>
+            <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">Examination Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0A2342] mb-1.5">Timing Mode</label>
+            <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">Timing Mode</label>
             <select
               value={timingMode}
               onChange={(e) => setTimingMode(e.target.value as 'per_course' | 'whole_exam')}
-              className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
             >
               <option value="per_course">Per Course Duration</option>
               <option value="whole_exam">Whole Exam Duration</option>
@@ -190,7 +190,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0A2342] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">
               Whole Exam Duration (mins)
             </label>
             <input
@@ -199,31 +199,31 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
               value={wholeDuration}
               onChange={(e) => setWholeDuration(e.target.value)}
               disabled={timingMode !== 'whole_exam'}
-              className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono disabled:opacity-40 focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm font-mono disabled:opacity-50 focus:outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#0A2342] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">
               Global Start Window (optional)
             </label>
             <input
               type="datetime-local"
               value={globalStart}
               onChange={(e) => setGlobalStart(e.target.value)}
-              className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-[#0A2342] mb-1.5">
+            <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">
               Global End Window (optional)
             </label>
             <input
               type="datetime-local"
               value={globalEnd}
               onChange={(e) => setGlobalEnd(e.target.value)}
-              className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
             />
           </div>
         </div>
@@ -231,7 +231,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
 
       {/* Exactly 4 Courses */}
       <div>
-        <h2 className="text-lg font-bold text-[#0A2342] mb-4">Manage 4 Examination Courses</h2>
+        <h2 className="text-lg font-bold text-[#0B1F3A] mb-4">Manage 4 Examination Courses</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {courses.map((course) => {
             const draft = courseDrafts[course.id];
@@ -239,13 +239,13 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
             return (
               <div
                 key={course.id}
-                className="p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 hover:border-[#0A2342]/35 transition-colors space-y-4"
+                className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] hover:border-[#0B1F3A]/40 transition-colors space-y-4"
               >
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0A2342]">
+                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0B1F3A] border-b-2 border-[#C9A227] pb-0.5">
                     Course 0{course.course_number}
                   </span>
-                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#334155] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={draft.is_active}
@@ -255,7 +255,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, is_active: e.target.checked },
                         }))
                       }
-                      className="accent-[#0A2342] w-4 h-4"
+                      className="accent-[#0B1F3A] w-4 h-4"
                     />
                     <span>Active for Students</span>
                   </label>
@@ -263,7 +263,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs text-slate-600 mb-1">Course Code</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Course Code</label>
                     <input
                       type="text"
                       value={draft.code}
@@ -273,11 +273,11 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, code: e.target.value },
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-slate-600 mb-1">Course Name</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Course Name</label>
                     <input
                       type="text"
                       value={draft.name}
@@ -287,13 +287,13 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, name: e.target.value },
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs text-slate-600 mb-1">Description</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1">Description</label>
                   <input
                     type="text"
                     value={draft.description}
@@ -303,13 +303,13 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                         [course.id]: { ...draft, description: e.target.value },
                       }))
                     }
-                    className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+                    className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#334155] text-sm focus:outline-none focus:border-[#0B1F3A]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs text-slate-600 mb-1">Duration (mins)</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Duration (mins)</label>
                     <input
                       type="number"
                       min={1}
@@ -320,11 +320,11 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, duration_minutes: e.target.value },
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-600 mb-1">Course Start (opt.)</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Course Start (opt.)</label>
                     <input
                       type="datetime-local"
                       value={draft.start_at}
@@ -334,11 +334,11 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, start_at: e.target.value },
                         }))
                       }
-                      className="w-full px-2.5 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-2.5 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#334155] text-xs focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-600 mb-1">Course End (opt.)</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Course End (opt.)</label>
                     <input
                       type="datetime-local"
                       value={draft.end_at}
@@ -348,7 +348,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                           [course.id]: { ...draft, end_at: e.target.value },
                         }))
                       }
-                      className="w-full px-2.5 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-[#0A2342]"
+                      className="w-full px-2.5 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#334155] text-xs focus:outline-none focus:border-[#0B1F3A]"
                     />
                   </div>
                 </div>
@@ -358,9 +358,9 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
                     type="button"
                     disabled={savingCourseId === course.id}
                     onClick={() => handleSaveCourse(course.id)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
                   >
-                    <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Save className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                     <span>{savingCourseId === course.id ? 'Saving...' : 'Save Course'}</span>
                   </button>
                 </div>

@@ -268,7 +268,7 @@ export function ExamPage() {
   if (loading) {
     return (
       <BrandShell hideFooter lockNavigation>
-        <div className="max-w-3xl mx-auto px-6 py-24 text-center text-slate-600">
+        <div className="max-w-3xl mx-auto px-6 py-24 text-center text-[#334155]">
           Preparing your randomized examination paper...
         </div>
       </BrandShell>
@@ -279,13 +279,13 @@ export function ExamPage() {
     return (
       <BrandShell>
         <div className="max-w-xl mx-auto px-4 py-16">
-          <div className="p-8 rounded-xl bg-[#F4F7FB] border border-red-300 space-y-4 text-center">
-            <AlertTriangle className="w-10 h-10 text-red-600 mx-auto" aria-hidden="true" />
-            <h1 className="text-xl font-bold text-[#0A2342]">Unable to Open Examination</h1>
-            <p className="text-sm text-slate-700">{loadError}</p>
+          <div className="p-8 rounded-xl bg-[#F5F7FA] border border-red-300 space-y-4 text-center">
+            <AlertTriangle className="w-10 h-10 text-red-700 mx-auto" aria-hidden="true" />
+            <h1 className="text-xl font-bold text-[#0B1F3A]">Unable to Open Examination</h1>
+            <p className="text-sm text-[#334155]">{loadError}</p>
             <Link
               to="/student/dashboard"
-              className="inline-block px-5 py-2.5 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563]"
+              className="inline-block px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159]"
             >
               Return to Student Dashboard
             </Link>
@@ -299,17 +299,17 @@ export function ExamPage() {
     return (
       <BrandShell>
         <div className="max-w-xl mx-auto px-4 py-16 sm:py-24">
-          <div className="p-8 sm:p-10 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/20 text-center space-y-5">
-            <CheckCircle2 className="w-12 h-12 text-[#0A2342] mx-auto" aria-hidden="true" />
-            <h1 className="text-2xl font-bold text-[#0A2342]">Submission Confirmed</h1>
-            <p className="text-base text-slate-700 leading-relaxed">
+          <div className="p-8 sm:p-10 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] text-center space-y-5">
+            <CheckCircle2 className="w-12 h-12 text-[#C9A227] mx-auto" aria-hidden="true" />
+            <h1 className="text-2xl font-bold text-[#0B1F3A]">Submission Confirmed</h1>
+            <p className="text-base text-[#334155] leading-relaxed">
               Your exam has been submitted successfully. Results will be available once released by the admin.
             </p>
             <div className="pt-2">
               <button
                 type="button"
                 onClick={() => navigate('/student/dashboard', { replace: true })}
-                className="px-6 py-3 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] cursor-pointer"
+                className="px-6 py-3 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] cursor-pointer"
               >
                 Return to Student Dashboard
               </button>
@@ -338,29 +338,29 @@ export function ExamPage() {
         onContextMenu={(e) => e.preventDefault()}
       >
         {/* Top Student & Timer Bar */}
-        <div className="sticky top-[73px] z-30 p-4 rounded-xl bg-[#F4F7FB]/95 backdrop-blur-sm border border-[#0A2342]/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="sticky top-[73px] z-30 p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <p className="text-xs font-mono font-semibold text-[#0A2342]">
+            <p className="text-xs font-mono font-semibold text-[#0B1F3A]">
               {sessionData.course.code} — {sessionData.course.name}
             </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700">
-              <span className="font-semibold text-[#0A2342]">{studentProfile?.full_name}</span>
-              <span aria-hidden="true" className="text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#334155]">
+              <span className="font-semibold text-[#0B1F3A]">{studentProfile?.full_name}</span>
+              <span aria-hidden="true" className="text-[#C9A227]">
                 ·
               </span>
-              <span className="font-mono font-semibold text-[#0A2342]">{studentProfile?.level}</span>
-              <span aria-hidden="true" className="text-slate-400">
+              <span className="font-mono font-semibold text-[#0B1F3A]">{studentProfile?.level}</span>
+              <span aria-hidden="true" className="text-[#C9A227]">
                 ·
               </span>
-              <span className="font-mono text-slate-700">{studentProfile?.matric_number}</span>
+              <span className="font-mono text-[#334155]">{studentProfile?.matric_number}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between md:justify-end gap-5">
-            <div className="text-xs text-slate-600">
+            <div className="text-xs text-[#334155]">
               {saveState === 'saving' && 'Saving...'}
-              {saveState === 'saved' && <span className="text-emerald-700 font-medium">Auto-saved</span>}
-              {saveState === 'offline' && <span className="text-amber-700 font-medium">Buffered offline</span>}
+              {saveState === 'saved' && <span className="text-emerald-700 font-semibold">Auto-saved</span>}
+              {saveState === 'offline' && <span className="text-amber-800 font-semibold">Buffered offline</span>}
             </div>
 
             <div
@@ -368,10 +368,10 @@ export function ExamPage() {
               className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-lg border font-mono-tabular text-lg font-bold ${
                 isUrgent
                   ? 'bg-red-50 border-red-500 text-red-700'
-                  : 'bg-white border-[#0A2342] text-[#0A2342]'
+                  : 'bg-white border-[#0B1F3A] text-[#0B1F3A]'
               }`}
             >
-              <Clock className="w-5 h-5" aria-hidden="true" />
+              <Clock className={`w-5 h-5 ${isUrgent ? 'text-red-700' : 'text-[#C9A227]'}`} aria-hidden="true" />
               <span>{formatCountdown(remainingSeconds)}</span>
             </div>
           </div>
@@ -380,9 +380,9 @@ export function ExamPage() {
         {/* Main 2-Column Exam Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Question Stage */}
-          <div className="lg:col-span-8 p-6 sm:p-8 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-6">
-            <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0A2342]">
+          <div className="lg:col-span-8 p-6 sm:p-8 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] space-y-6">
+            <div className="flex items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0B1F3A]">
                 Question {currentIndex + 1} of {sessionData.questions.length}
               </span>
 
@@ -391,16 +391,16 @@ export function ExamPage() {
                 onClick={() => persistAnswer(currentQuestion.id, currentAnswer, !currentFlagged)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                   currentFlagged
-                    ? 'bg-amber-100 border-amber-500 text-amber-900'
-                    : 'bg-white border-[#0A2342]/30 text-[#0A2342] hover:bg-slate-50'
+                    ? 'bg-amber-50 border-[#C9A227] text-[#0B1F3A]'
+                    : 'bg-white border-[#0B1F3A] text-[#0B1F3A] hover:bg-[#F5F7FA]'
                 }`}
               >
-                <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                <Flag className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
                 <span>{currentFlagged ? 'Flagged for Review' : 'Flag for Review'}</span>
               </button>
             </div>
 
-            <h2 className="text-lg sm:text-xl font-semibold text-[#0A2342] leading-relaxed">
+            <h2 className="text-lg sm:text-xl font-semibold text-[#0B1F3A] leading-relaxed">
               {currentQuestion.question_text}
             </h2>
 
@@ -415,15 +415,15 @@ export function ExamPage() {
                     onClick={() => persistAnswer(currentQuestion.id, opt.key, currentFlagged)}
                     className={`w-full text-left p-4 rounded-lg border transition-colors flex items-start gap-3.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0A2342]/10 border-[#0A2342] text-[#0A2342] font-medium'
-                        : 'bg-white border-slate-300 text-slate-800 hover:border-[#0A2342]'
+                        ? 'bg-white border-2 border-[#0B1F3A] text-[#0B1F3A] font-medium'
+                        : 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#0B1F3A]'
                     }`}
                   >
                     <span
                       className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-mono font-bold shrink-0 ${
                         isSelected
-                          ? 'bg-[#0A2342] text-white'
-                          : 'bg-[#F4F7FB] border border-slate-300 text-[#0A2342]'
+                          ? 'bg-[#0B1F3A] text-white border border-[#C9A227]'
+                          : 'bg-[#F5F7FA] border border-[#E2E8F0] text-[#0B1F3A]'
                       }`}
                     >
                       {displayLetter}
@@ -435,12 +435,12 @@ export function ExamPage() {
             </div>
 
             {/* Prev / Next Navigation */}
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-4">
+            <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-4">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md border border-[#0A2342] text-sm font-semibold text-[#0A2342] bg-white hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-white border border-[#0B1F3A] text-sm font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Previous</span>
@@ -452,18 +452,18 @@ export function ExamPage() {
                   onClick={() =>
                     setCurrentIndex((i) => Math.min(sessionData.questions.length - 1, i + 1))
                   }
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-[#0A2342] text-white text-sm font-semibold hover:bg-[#133563] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#143159] cursor-pointer"
                 >
                   <span>Next</span>
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  <ChevronRight className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setConfirmSubmitOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0A2342] text-white text-sm font-semibold hover:bg-[#133563] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#143159] cursor-pointer"
                 >
-                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <Send className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
                   <span>Submit Exam</span>
                 </button>
               )}
@@ -471,10 +471,10 @@ export function ExamPage() {
           </div>
 
           {/* Question Navigator Panel */}
-          <aside className="lg:col-span-4 p-6 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-5">
+          <aside className="lg:col-span-4 p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0A2342]">Question Navigator</h3>
-              <span className="text-xs font-mono text-slate-600 tabular-nums">
+              <h3 className="text-sm font-bold text-[#0B1F3A]">Question Navigator</h3>
+              <span className="text-xs font-mono font-medium text-[#334155] tabular-nums">
                 {answeredCount} / {sessionData.questions.length} Answered
               </span>
             </div>
@@ -485,13 +485,13 @@ export function ExamPage() {
                 const isAnswered = Boolean(answers[q.id]);
                 const isFlagged = Boolean(flags[q.id]);
 
-                let cls = 'bg-white border-slate-300 text-slate-600 hover:border-[#0A2342]';
+                let cls = 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#0B1F3A]';
                 if (isCurrent) {
-                  cls = 'bg-[#0A2342] border-[#0A2342] text-white font-bold';
+                  cls = 'bg-[#0B1F3A] border-[#C9A227] border-2 text-white font-bold';
                 } else if (isFlagged) {
-                  cls = 'bg-amber-100 border-amber-500 text-amber-900 font-semibold';
+                  cls = 'bg-amber-50 border-[#C9A227] text-[#0B1F3A] font-semibold';
                 } else if (isAnswered) {
-                  cls = 'bg-[#0A2342]/10 border-[#0A2342] text-[#0A2342] font-semibold';
+                  cls = 'bg-white border-[#0B1F3A] text-[#0B1F3A] font-semibold';
                 }
 
                 return (
@@ -509,14 +509,14 @@ export function ExamPage() {
               })}
             </div>
 
-            <div className="text-xs text-slate-600 space-y-1.5 border-t border-slate-200 pt-4">
-              <p>Legend: Solid Navy = Current · Navy Outline = Answered · Amber = Flagged</p>
+            <div className="text-xs text-[#334155] space-y-1.5 border-t border-[#E2E8F0] pt-4">
+              <p>Legend: Navy = Current · Navy Outline = Answered · Gold Outline = Flagged</p>
             </div>
 
             <button
               type="button"
               onClick={() => setConfirmSubmitOpen(true)}
-              className="w-full py-3 px-4 rounded-md bg-[#0A2342] text-white font-semibold text-sm hover:bg-[#133563] cursor-pointer"
+              className="w-full py-3 px-4 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] cursor-pointer"
             >
               Finish & Submit Exam
             </button>
@@ -527,11 +527,11 @@ export function ExamPage() {
       {/* Confirm Submit Modal */}
       {confirmSubmitOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#0A2342]/30 shadow-xl space-y-4">
-            <h3 className="text-lg font-bold text-[#0A2342]">Submit Examination?</h3>
-            <p className="text-sm text-slate-700">
+          <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xl space-y-4">
+            <h3 className="text-lg font-bold text-[#0B1F3A]">Submit Examination?</h3>
+            <p className="text-sm text-[#334155]">
               You have answered{' '}
-              <strong className="text-[#0A2342] font-mono">
+              <strong className="text-[#0B1F3A] font-mono">
                 {answeredCount} of {sessionData.questions.length}
               </strong>{' '}
               questions. Once submitted, this attempt is locked and cannot be retaken.
@@ -540,7 +540,7 @@ export function ExamPage() {
               <button
                 type="button"
                 onClick={() => setConfirmSubmitOpen(false)}
-                className="px-4 py-2 rounded-md border border-[#0A2342] text-xs font-semibold text-[#0A2342] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-[#0B1F3A] text-xs font-semibold text-[#0B1F3A] hover:bg-[#F5F7FA] cursor-pointer"
               >
                 Continue Exam
               </button>
@@ -548,7 +548,7 @@ export function ExamPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => executeSubmit(false)}
-                className="px-4 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Submitting...' : 'Confirm Submission'}
               </button>
@@ -565,7 +565,7 @@ export function ExamPage() {
               <ShieldAlert className="w-6 h-6 shrink-0" aria-hidden="true" />
               <h3 className="text-lg font-bold">Tab Switching Warning</h3>
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed">
+            <p className="text-sm text-[#334155] leading-relaxed">
               Leaving or switching away from the examination tab is prohibited and has been recorded
               (recorded switches: <strong className="font-mono text-red-700">{tabSwitchCount}</strong>).
               Please remain on this window until you submit.
@@ -574,7 +574,7 @@ export function ExamPage() {
               <button
                 type="button"
                 onClick={() => setTabWarningOpen(false)}
-                className="px-5 py-2.5 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] cursor-pointer"
+                className="px-5 py-2.5 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] cursor-pointer"
               >
                 I Understand, Resume Exam
               </button>
