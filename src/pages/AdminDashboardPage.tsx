@@ -149,7 +149,7 @@ export function AdminDashboardPage() {
             {activeTab === 'courses' && (
               <CoursesTab courses={courses} settings={settings} onRefresh={loadAll} />
             )}
-            {activeTab === 'questions' && <QuestionsTab courses={courses} />}
+            {activeTab === 'questions' && <QuestionsTab courses={courses} onRefresh={loadAll} />}
             {activeTab === 'students' && <StudentsTab students={students} onRefresh={loadAll} />}
             {activeTab === 'submissions' && (
               <SubmissionsTab

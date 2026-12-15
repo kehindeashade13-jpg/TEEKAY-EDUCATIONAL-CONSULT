@@ -6,6 +6,7 @@ import {
   Eye,
   FileSpreadsheet,
   Plus,
+  Save,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -13,14 +14,23 @@ import { supabase } from '../../lib/supabase';
 import { parseQuestionsFromFile, parseQuestionsFromText } from '../../lib/questionParser';
 import type { Course, OptionKey, ParsedQuestionDraft, Question } from '../../types/cbt';
 
+const CUSTOM_COURSE_OPTION = '__CUSTOM_COURSE__';
+
 interface QuestionsTabProps {
   courses: Course[];
+  onRefresh: () => Promise<void>;
 }
 
 type InputMode = 'single' | 'bulk' | 'file';
 
-export function QuestionsTab({ courses }: QuestionsTabProps) {
+export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
   const [selectedCourseId, setSelectedCourseId] = useState<string>(courses[0]?.id || '');
+  const [isCustomCourseMode, setIsCustomCourseMode] = useState(false);
+  const [targetSlotCourseId, setTargetSlotCourseId] = useState<string>(courses[0]?.id || '');
+  const [customCourseCode, setCustomCourseCode] = useState('');
+  const [customCourseTitle, setCustomCourseTitle] = useState('');
+  const [savingCustomCourse, setSavingCustomCourse] = useState(false);
+
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -43,7 +53,7 @@ export function QuestionsTab({ courses }: QuestionsTabProps) {
   const [deleteTarget, setDeleteTarget] = useState<Question | null>(null);
 
   const fetchQuestions = useCallback(async (courseId: string) => {
-    if (!supabase || !courseId) return;
+    if (!supabase || !courseId || courseId === CUSTOM_COURSE_OPTION) return;
     setLoading(true);
     const { data, error } = await supabase
       .from('questions')
@@ -57,10 +67,10 @@ export function QuestionsTab({ courses }: QuestionsTabProps) {
   }, []);
 
   useEffect(() => {
-    if (selectedCourseId) {
+    if (!isCustomCourseMode && selectedCourseId) {
       fetchQuestions(selectedCourseId);
     }
-  }, [selectedCourseId, fetchQuestions]);
+  }, [selectedCourseId, isCustomCourseMode, fetchQuestions]);
 
   const resetSingleForm = () => {
     setEditingId(null);
@@ -70,6 +80,64 @@ export function QuestionsTab({ courses }: QuestionsTabProps) {
     setOptC('');
     setOptD('');
     setCorrectOpt('A');
+  };
+
+  const handleCourseDropdownChange = (value: string) => {
+    setPreviewDrafts(null);
+    resetSingleForm();
+    setFeedback(null);
+
+    if (value === CUSTOM_COURSE_OPTION) {
+      setIsCustomCourseMode(true);
+      setTargetSlotCourseId(selectedCourseId || courses[0]?.id || '');
+      setCustomCourseCode('');
+      setCustomCourseTitle('');
+    } else {
+      setIsCustomCourseMode(false);
+      setSelectedCourseId(value);
+    }
+  };
+
+  const handleSaveCustomCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setFeedback(null);
+
+    const code = customCourseCode.trim().toUpperCase();
+    const name = customCourseTitle.trim();
+    if (!code || !name) {
+      setFeedback({ type: 'err', text: 'Please enter both a Course code and a Course title.' });
+      return;
+    }
+
+    const slotId = targetSlotCourseId || courses[0]?.id;
+    if (!slotId) return;
+
+    setSavingCustomCourse(true);
+    const { error } = await supabase
+      .from('courses')
+      .update({
+        code,
+        name,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', slotId);
+
+    setSavingCustomCourse(false);
+    if (error) {
+      setFeedback({ type: 'err', text: error.message });
+      return;
+    }
+
+    await onRefresh();
+    setSelectedCourseId(slotId);
+    setIsCustomCourseMode(false);
+    setCustomCourseCode('');
+    setCustomCourseTitle('');
+    setFeedback({
+      type: 'ok',
+      text: `Course updated to ${code} – ${name}. Existing questions in this slot were preserved.`,
+    });
   };
 
   const handlePreviewSingle = (e: React.FormEvent) => {
@@ -207,26 +275,95 @@ export function QuestionsTab({ courses }: QuestionsTabProps) {
   return (
     <div className="space-y-8">
       {/* Course selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15">
-        <div>
-          <h2 className="text-base font-bold text-[#0A2342]">Select Course Question Bank</h2>
-          <p className="text-xs text-slate-600">Add, bulk-import, edit, and preview questions per course</p>
+      <div className="p-5 rounded-xl bg-[#F4F7FB] border border-[#0A2342]/15 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-[#0A2342]">Select Course</h2>
+            <p className="text-xs text-slate-600">
+              Choose one of the 4 courses or type a different course code and title
+            </p>
+          </div>
+          <select
+            aria-label="Select Course"
+            value={isCustomCourseMode ? CUSTOM_COURSE_OPTION : selectedCourseId}
+            onChange={(e) => handleCourseDropdownChange(e.target.value)}
+            className="px-3.5 py-2.5 rounded-md bg-white border border-[#0A2342]/30 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+          >
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} – {c.name}
+              </option>
+            ))}
+            <option value={CUSTOM_COURSE_OPTION}>Type a different course…</option>
+          </select>
         </div>
-        <select
-          value={selectedCourseId}
-          onChange={(e) => {
-            setSelectedCourseId(e.target.value);
-            setPreviewDrafts(null);
-            resetSingleForm();
-          }}
-          className="px-3.5 py-2.5 rounded-md bg-white border border-[#0A2342]/30 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
-        >
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.code} — {c.name}
-            </option>
-          ))}
-        </select>
+
+        {/* Custom Course Entry when "Type a different course…" is selected */}
+        {isCustomCourseMode && (
+          <form
+            onSubmit={handleSaveCustomCourse}
+            className="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+          >
+            <div className="md:col-span-3">
+              <label htmlFor="custom-course-slot" className="block text-xs font-medium text-[#0A2342] mb-1">
+                Course Slot (1–4)
+              </label>
+              <select
+                id="custom-course-slot"
+                value={targetSlotCourseId}
+                onChange={(e) => setTargetSlotCourseId(e.target.value)}
+                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              >
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    Slot {c.course_number}: {c.code}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-3">
+              <label htmlFor="custom-course-code" className="block text-xs font-medium text-[#0A2342] mb-1">
+                Course Code
+              </label>
+              <input
+                id="custom-course-code"
+                type="text"
+                required
+                value={customCourseCode}
+                onChange={(e) => setCustomCourseCode(e.target.value)}
+                placeholder="e.g. GST 101"
+                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-[#0A2342]"
+              />
+            </div>
+
+            <div className="md:col-span-4">
+              <label htmlFor="custom-course-title" className="block text-xs font-medium text-[#0A2342] mb-1">
+                Course Title
+              </label>
+              <input
+                id="custom-course-title"
+                type="text"
+                required
+                value={customCourseTitle}
+                onChange={(e) => setCustomCourseTitle(e.target.value)}
+                placeholder="e.g. Use of English"
+                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#0A2342]"
+              />
+            </div>
+
+            <div className="md:col-span-2 flex gap-2">
+              <button
+                type="submit"
+                disabled={savingCustomCourse}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#0A2342] text-white font-semibold text-xs hover:bg-[#133563] disabled:opacity-50 cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{savingCustomCourse ? 'Saving...' : 'Save Course'}</span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {feedback && (
@@ -377,11 +514,11 @@ export function QuestionsTab({ courses }: QuestionsTabProps) {
             <div className="p-3.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
               <p className="text-[#0A2342] font-semibold">Supported Bulk Format:</p>
               <pre className="font-mono text-slate-700 whitespace-pre-wrap">
-{`1. Which city is the capital of Nigeria?
-A) Lagos
-B) Abuja
-C) Kano
-D) Port Harcourt
+{`1. What is the powerhouse of the cell?
+A) Nucleus
+B) Mitochondrion
+C) Ribosome
+D) Golgi apparatus
 Answer: B`}
               </pre>
             </div>

@@ -130,10 +130,10 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.courses (course_number, code, name, description, duration_minutes, is_active)
 VALUES
-  (1, 'CRS 101', 'Use of English & Communication', 'Grammar, comprehension, and academic writing assessment.', 30, true),
-  (2, 'CRS 102', 'General Mathematics & Logic', 'Quantitative reasoning, algebra, and analytical problem solving.', 30, true),
-  (3, 'CRS 103', 'General Studies & Digital Literacy', 'Foundational computing, ethics, and contemporary knowledge.', 30, true),
-  (4, 'CRS 104', 'Core Discipline Assessment', 'Specialized subject evaluation for registered candidates.', 30, true)
+  (1, 'BIO 101', 'General Biology', 'Cell biology, genetics, ecology, and foundational life sciences.', 30, true),
+  (2, 'MTH 101', 'General Mathematics', 'Algebra, trigonometry, calculus, and quantitative problem solving.', 30, true),
+  (3, 'PHY 101', 'General Physics', 'Mechanics, heat, optics, waves, and foundational physical principles.', 30, true),
+  (4, 'CHM 101', 'General Chemistry', 'Atomic structure, stoichiometry, chemical bonding, and reactions.', 30, true)
 ON CONFLICT (course_number) DO NOTHING;
 
 -- ----------------------------------------------------------------------------

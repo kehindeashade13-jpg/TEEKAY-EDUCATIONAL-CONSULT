@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { Course, ExamSettings } from '../../types/cbt';
@@ -32,15 +32,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
   const [globalEnd, setGlobalEnd] = useState(toLocalDatetimeValue(settings.global_end_at));
   const [savingSettings, setSavingSettings] = useState(false);
 
-  const [courseDrafts, setCourseDrafts] = useState<Record<string, {
-    code: string;
-    name: string;
-    description: string;
-    duration_minutes: string;
-    start_at: string;
-    end_at: string;
-    is_active: boolean;
-  }>>(() => {
+  const buildDrafts = (list: Course[]) => {
     const map: Record<string, {
       code: string;
       name: string;
@@ -50,7 +42,7 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
       end_at: string;
       is_active: boolean;
     }> = {};
-    for (const c of courses) {
+    for (const c of list) {
       map[c.id] = {
         code: c.code,
         name: c.name,
@@ -62,7 +54,13 @@ export function CoursesTab({ courses, settings, onRefresh }: CoursesTabProps) {
       };
     }
     return map;
-  });
+  };
+
+  const [courseDrafts, setCourseDrafts] = useState(() => buildDrafts(courses));
+
+  useEffect(() => {
+    setCourseDrafts(buildDrafts(courses));
+  }, [courses]);
 
   const [savingCourseId, setSavingCourseId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
