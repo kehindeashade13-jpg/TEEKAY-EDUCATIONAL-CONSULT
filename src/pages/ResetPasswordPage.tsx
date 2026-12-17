@@ -55,7 +55,9 @@ export function ResetPasswordPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-[#0B1F3A]">Set New Password</h1>
-              <p className="text-xs text-[#334155] mt-0.5">Choose a new password for your account</p>
+              <p className="text-xs text-[#334155] mt-0.5">
+                Choose a new password for your TEEKAY EDUCATIONAL CONSULT account
+              </p>
             </div>
           </div>
 

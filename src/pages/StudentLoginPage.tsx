@@ -118,7 +118,7 @@ export function StudentLoginPage() {
               <p className="text-xs text-[#334155] mt-0.5">
                 {forgotMode
                   ? 'Receive a password recovery link via Gmail'
-                  : 'Sign in with your registered Gmail and password'}
+                  : 'Sign in to your TEEKAY EDUCATIONAL CONSULT candidate account'}
               </p>
             </div>
           </div>

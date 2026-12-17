@@ -137,7 +137,7 @@ export function StudentSignupPage() {
             <div>
               <h1 className="text-2xl font-bold text-[#0B1F3A]">Student Sign Up</h1>
               <p className="text-xs text-[#334155] mt-0.5">
-                Register your candidate profile for TEEKAY CBT examinations
+                Register your candidate profile for TEEKAY EDUCATIONAL CONSULT CBT
               </p>
             </div>
           </div>

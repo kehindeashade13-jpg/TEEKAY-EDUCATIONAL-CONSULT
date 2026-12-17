@@ -20,9 +20,9 @@ export function LandingPage() {
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl mx-auto">
             Welcome to the official examination platform of{' '}
-            <span className="text-[#0B1F3A] font-semibold">TEEKAY EDUCATION CONSULT</span>.
-            Registered candidates complete four timed, randomized assessments with automatic
-            progress protection and verified administrative result release.
+            <span className="text-[#0B1F3A] font-semibold">TEEKAY EDUCATIONAL CONSULT</span>.
+            Registered candidates complete all four timed, randomized courses in one supervised
+            sitting with automatic progress protection and verified administrative result release.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -113,7 +113,7 @@ export function LandingPage() {
               03. Protected Assessment
             </h3>
             <p className="mt-2 text-sm text-[#334155] leading-relaxed">
-              Question and option orders are randomized per student, with copy/paste blocking, tab-switch alerts, and server-side grading.
+              Question and option orders are randomized per student in full-screen mode, with copy/paste blocking, leave monitoring, and server-side grading.
             </p>
           </div>
 

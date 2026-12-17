@@ -1,6 +1,6 @@
 {
-  "name": "TEEKAY EDUCATION CONSULT CBT",
-  "description": "Computer-Based Test (CBT) portal for TEEKAY EDUCATION CONSULT — Impacting Lives.",
+  "name": "TEEKAY EDUCATIONAL CONSULT CBT",
+  "description": "Computer-Based Test (CBT) portal for TEEKAY EDUCATIONAL CONSULT — Impacting Lives.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -43,7 +43,7 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
             className="flex flex-col items-start shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] rounded"
           >
             <span className="text-base sm:text-lg lg:text-xl font-bold text-[#0B1F3A] whitespace-nowrap leading-tight">
-              TEEKAY EDUCATION CONSULT
+              TEEKAY EDUCATIONAL CONSULT
             </span>
             <span className="font-script text-lg sm:text-xl text-[#0B1F3A] leading-snug mt-0.5 border-b-2 border-[#C9A227] pb-0.5">
               Impacting Lives
@@ -205,13 +205,13 @@ export function BrandShell({ children, hideFooter = false, lockNavigation = fals
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex flex-col items-start">
               <p className="text-base font-bold text-[#0B1F3A]">
-                TEEKAY EDUCATION CONSULT
+                TEEKAY EDUCATIONAL CONSULT
               </p>
               <p className="font-script text-2xl text-[#0B1F3A] mt-1 leading-snug border-b-2 border-[#C9A227] pb-0.5">
                 Impacting Lives
               </p>
               <p className="text-xs text-[#334155] mt-3">
-                © {new Date().getFullYear()} TEEKAY EDUCATION CONSULT. All rights reserved.
+                © {new Date().getFullYear()} TEEKAY EDUCATIONAL CONSULT. All rights reserved.
               </p>
             </div>
 

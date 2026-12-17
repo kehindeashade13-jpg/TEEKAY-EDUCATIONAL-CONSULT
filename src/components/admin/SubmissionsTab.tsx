@@ -1,11 +1,14 @@
-import { useState } from 'react';
-import { CheckCircle2, Download, Eye, EyeOff, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Download, Eye, EyeOff, Search } from 'lucide-react';
+import { csvCell } from '../../lib/examFormat';
 import { supabase } from '../../lib/supabase';
 import {
   ACADEMIC_LEVELS,
   type Course,
   type ExamAttempt,
   type ExamResultRow,
+  type ExamSessionRecord,
+  type ExamViolationRecord,
   type StudentProfile,
 } from '../../types/cbt';
 
@@ -14,6 +17,9 @@ interface SubmissionsTabProps {
   courses: Course[];
   attempts: ExamAttempt[];
   results: ExamResultRow[];
+  sessions: ExamSessionRecord[];
+  violations: ExamViolationRecord[];
+  onInspectViolations?: (studentId: string) => void;
   onRefresh: () => Promise<void>;
 }
 
@@ -22,12 +28,31 @@ export function SubmissionsTab({
   courses,
   attempts,
   results,
+  sessions,
+  violations,
+  onInspectViolations,
   onRefresh,
 }: SubmissionsTabProps) {
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const sessionByStudent = useMemo(() => {
+    const map: Record<string, ExamSessionRecord> = {};
+    for (const s of sessions) map[s.student_id] = s;
+    return map;
+  }, [sessions]);
+
+  const violationCountByStudent = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const v of violations) {
+      if (v.counts_as_violation) {
+        map[v.student_id] = (map[v.student_id] || 0) + 1;
+      }
+    }
+    return map;
+  }, [violations]);
 
   const filtered = students.filter((s) => {
     const matchesLevel = levelFilter === 'ALL' || s.level === levelFilter;
@@ -71,11 +96,25 @@ export function SubmissionsTab({
       'Level',
       'Matric Number',
       'Gmail',
+      'Exam Status',
+      'Violations',
       ...courses.map((c) => `${c.code} (${c.name})`),
       'Published',
     ];
 
     const lines = filtered.map((s) => {
+      const sess = sessionByStudent[s.id];
+      const vCount = sess?.violation_count ?? violationCountByStudent[s.id] ?? 0;
+      const statusLabel = !sess
+        ? 'Not Started'
+        : sess.status === 'in_progress'
+          ? 'In Progress'
+          : sess.status === 'submitted'
+            ? 'Submitted'
+            : sess.auto_submit_reason === 'violations'
+              ? 'Auto-Submitted (Violations)'
+              : 'Auto-Submitted (Time Expired)';
+
       const courseScores = courses.map((c) => {
         const res = results.find((r) => r.student_id === s.id && r.course_id === c.id);
         const att = attempts.find((a) => a.student_id === s.id && a.course_id === c.id);
@@ -84,21 +123,23 @@ export function SubmissionsTab({
         return 'Not Attempted';
       });
       return [
-        `"${s.full_name.replace(/"/g, '""')}"`,
-        s.level,
-        `"${s.matric_number}"`,
-        s.email,
-        ...courseScores.map((v) => `"${v}"`),
-        s.results_published ? 'Yes' : 'No',
+        csvCell(s.full_name),
+        csvCell(s.level),
+        csvCell(s.matric_number),
+        csvCell(s.email),
+        csvCell(statusLabel),
+        csvCell(vCount),
+        ...courseScores.map((v) => csvCell(v)),
+        csvCell(s.results_published ? 'Yes' : 'No'),
       ].join(',');
     });
 
-    const csvContent = [headers.join(','), ...lines].join('\n');
+    const csvContent = [headers.map((h) => csvCell(h)).join(','), ...lines].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `teekay-cbt-submissions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `teekay-educational-consult-cbt-submissions-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -119,7 +160,10 @@ export function SubmissionsTab({
       <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
         <div className="flex flex-col sm:flex-row gap-3 flex-1">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <Search
+              className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={search}
@@ -198,49 +242,80 @@ export function SubmissionsTab({
                   </td>
                 </tr>
               ) : (
-                filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#F5F7FA]/70">
-                    <td className="py-3 px-4 font-semibold text-[#0B1F3A] whitespace-nowrap">
-                      {s.full_name}
-                    </td>
-                    <td className="py-3 px-4 text-[#334155] font-mono tabular-nums">{s.level}</td>
-                    <td className="py-3 px-4 text-[#0B1F3A] font-semibold font-mono tabular-nums whitespace-nowrap">
-                      {s.matric_number}
-                    </td>
-                    {courses.map((c) => {
-                      const res = results.find((r) => r.student_id === s.id && r.course_id === c.id);
-                      const att = attempts.find((a) => a.student_id === s.id && a.course_id === c.id);
-                      return (
-                        <td key={c.id} className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                          {res ? (
-                            <span className="text-[#0B1F3A] font-semibold">
-                              {res.score}/{res.total_questions}{' '}
-                              <span className="text-xs text-[#334155] font-normal">({res.percentage}%)</span>
-                            </span>
-                          ) : att?.status === 'in_progress' ? (
-                            <span className="text-xs text-amber-800 font-semibold">In Progress</span>
-                          ) : (
-                            <span className="text-xs text-[#334155]">—</span>
+                filtered.map((s) => {
+                  const sess = sessionByStudent[s.id];
+                  const vCount = sess?.violation_count ?? violationCountByStudent[s.id] ?? 0;
+                  const autoViol =
+                    sess?.status === 'auto_submitted' && sess.auto_submit_reason === 'violations';
+
+                  return (
+                    <tr key={s.id} className="hover:bg-[#F5F7FA]/70">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-[#0B1F3A]">{s.full_name}</span>
+                          {vCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => onInspectViolations?.(s.id)}
+                              title={`View ${vCount} recorded violation(s) in Exam Monitoring`}
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold cursor-pointer border ${
+                                autoViol
+                                  ? 'bg-red-100 border-red-300 text-red-800'
+                                  : 'bg-amber-50 border-amber-400 text-amber-900'
+                              }`}
+                            >
+                              <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                              <span>
+                                {vCount} {autoViol ? '· Auto' : ''}
+                              </span>
+                            </button>
                           )}
-                        </td>
-                      );
-                    })}
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        disabled={busyId === s.id}
-                        onClick={() => handlePublishToggle(s.id, !s.results_published)}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
-                          s.results_published
-                            ? 'border border-emerald-700 text-emerald-800 bg-emerald-50 hover:bg-emerald-100'
-                            : 'bg-[#0B1F3A] text-white hover:bg-[#143159]'
-                        }`}
-                      >
-                        {s.results_published ? 'Published · Unpublish' : 'Publish'}
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-[#334155] font-mono tabular-nums">{s.level}</td>
+                      <td className="py-3 px-4 text-[#0B1F3A] font-semibold font-mono tabular-nums whitespace-nowrap">
+                        {s.matric_number}
+                      </td>
+                      {courses.map((c) => {
+                        const res = results.find((r) => r.student_id === s.id && r.course_id === c.id);
+                        const att = attempts.find((a) => a.student_id === s.id && a.course_id === c.id);
+                        return (
+                          <td
+                            key={c.id}
+                            className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap"
+                          >
+                            {res ? (
+                              <span className="text-[#0B1F3A] font-semibold">
+                                {res.score}/{res.total_questions}{' '}
+                                <span className="text-xs text-[#334155] font-normal">
+                                  ({res.percentage}%)
+                                </span>
+                              </span>
+                            ) : att?.status === 'in_progress' ? (
+                              <span className="text-xs text-amber-800 font-semibold">In Progress</span>
+                            ) : (
+                              <span className="text-xs text-[#334155]">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          disabled={busyId === s.id}
+                          onClick={() => handlePublishToggle(s.id, !s.results_published)}
+                          className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                            s.results_published
+                              ? 'border border-emerald-700 text-emerald-800 bg-emerald-50 hover:bg-emerald-100'
+                              : 'bg-[#0B1F3A] text-white hover:bg-[#143159]'
+                          }`}
+                        >
+                          {s.results_published ? 'Published · Unpublish' : 'Publish'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -36,12 +36,16 @@ export default function App() {
             }
           />
           <Route
-            path="/exam/:courseId"
+            path="/exam"
             element={
               <RequireStudent>
                 <ExamPage />
               </RequireStudent>
             }
+          />
+          <Route
+            path="/exam/:courseId"
+            element={<Navigate to="/exam" replace />}
           />
           <Route
             path="/results"

@@ -1,19 +1,29 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BookOpen, ClipboardCheck, HelpCircle, Users } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, BookOpen, ClipboardCheck, HelpCircle, Users } from 'lucide-react';
 import { BrandShell } from '../components/BrandShell';
 import { CoursesTab } from '../components/admin/CoursesTab';
+import { MonitoringTab } from '../components/admin/MonitoringTab';
 import { QuestionsTab } from '../components/admin/QuestionsTab';
 import { StudentsTab } from '../components/admin/StudentsTab';
 import { SubmissionsTab } from '../components/admin/SubmissionsTab';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import type { Course, ExamAttempt, ExamResultRow, ExamSettings, StudentProfile } from '../types/cbt';
+import type {
+  Course,
+  ExamAttempt,
+  ExamResultRow,
+  ExamSessionRecord,
+  ExamSettings,
+  ExamViolationRecord,
+  StudentProfile,
+} from '../types/cbt';
 
-type AdminTab = 'courses' | 'questions' | 'students' | 'submissions';
+type AdminTab = 'courses' | 'questions' | 'students' | 'monitoring' | 'submissions';
 
 export function AdminDashboardPage() {
   const { adminProfile } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('courses');
+  const [inspectStudentId, setInspectStudentId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -21,61 +31,137 @@ export function AdminDashboardPage() {
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
   const [results, setResults] = useState<ExamResultRow[]>([]);
+  const [sessions, setSessions] = useState<ExamSessionRecord[]>([]);
+  const [violations, setViolations] = useState<ExamViolationRecord[]>([]);
 
-  const loadAll = useCallback(async () => {
-    if (!supabase) return;
-    const [coursesRes, settingsRes, studentsRes, attemptsRes, resultsRes] = await Promise.all([
-      supabase.from('courses').select('*').order('course_number', { ascending: true }),
-      supabase.from('exam_settings').select('*').eq('id', 1).single(),
-      supabase.from('students').select('*').order('created_at', { ascending: false }),
-      supabase.from('exam_attempts').select('*'),
-      supabase.from('exam_results').select('*'),
+  const realtimeDebounceRef = useRef<number | null>(null);
+
+  const loadLiveData = useCallback(async (sweepExpired = false) => {
+    const client = supabase;
+    if (!client) return;
+
+    if (sweepExpired) {
+      await client.rpc('admin_auto_submit_expired_sessions');
+    }
+
+    const [studentsRes, attemptsRes, resultsRes, sessionsRes, violationsRes] = await Promise.all([
+      client.from('students').select('*').order('created_at', { ascending: false }),
+      client.from('exam_attempts').select('*'),
+      client.from('exam_results').select('*'),
+      client.from('exam_sessions').select('*'),
+      client
+        .from('exam_violations')
+        .select('*')
+        .order('occurred_at', { ascending: false })
+        .limit(2000),
     ]);
 
-    if (coursesRes.data) setCourses(coursesRes.data as Course[]);
-    if (settingsRes.data) setSettings(settingsRes.data as ExamSettings);
     if (studentsRes.data) setStudents(studentsRes.data as StudentProfile[]);
     if (attemptsRes.data) setAttempts(attemptsRes.data as ExamAttempt[]);
     if (resultsRes.data) setResults(resultsRes.data as ExamResultRow[]);
-    setLoading(false);
+    if (sessionsRes.data) setSessions(sessionsRes.data as ExamSessionRecord[]);
+    if (violationsRes.data) setViolations(violationsRes.data as ExamViolationRecord[]);
   }, []);
 
+  const loadAll = useCallback(
+    async (sweepExpired = false) => {
+      const client = supabase;
+      if (!client) return;
+
+      const [coursesRes, settingsRes] = await Promise.all([
+        client.from('courses').select('*').order('course_number', { ascending: true }),
+        client.from('exam_settings').select('*').eq('id', 1).single(),
+        loadLiveData(sweepExpired),
+      ]);
+
+      if (coursesRes.data) setCourses(coursesRes.data as Course[]);
+      if (settingsRes.data) setSettings(settingsRes.data as ExamSettings);
+      setLoading(false);
+    },
+    [loadLiveData]
+  );
+
   useEffect(() => {
-    loadAll();
+    loadAll(true);
   }, [loadAll]);
 
-  const submittedCount = attempts.filter((a) => a.status !== 'in_progress').length;
+  // Live Realtime updates + periodic fallback sweep so Exam Monitoring updates without refreshing
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+
+    const scheduleReload = () => {
+      if (realtimeDebounceRef.current) window.clearTimeout(realtimeDebounceRef.current);
+      realtimeDebounceRef.current = window.setTimeout(() => {
+        loadLiveData(false);
+      }, 350);
+    };
+
+    const channel = client
+      .channel('teekay-admin-live-monitoring')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_sessions' }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_violations' }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_attempts' }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, scheduleReload)
+      .subscribe();
+
+    const pollInterval = window.setInterval(() => {
+      loadLiveData(true);
+    }, 12000);
+
+    return () => {
+      if (realtimeDebounceRef.current) window.clearTimeout(realtimeDebounceRef.current);
+      window.clearInterval(pollInterval);
+      client.removeChannel(channel);
+    };
+  }, [loadLiveData]);
+
+  const inProgressCount = sessions.filter((s) => s.status === 'in_progress').length;
+  const submittedStudentsCount = sessions.filter((s) => s.status !== 'in_progress').length;
+  const flaggedCount = sessions.filter((s) => s.violation_count > 0).length;
   const publishedStudentsCount = students.filter((s) => s.results_published).length;
+  const maxViolations = settings?.max_violations ?? 3;
+
+  const handleInspectViolations = (studentId: string) => {
+    setInspectStudentId(studentId);
+    setActiveTab('monitoring');
+  };
 
   return (
     <BrandShell>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Top Admin Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
           <div>
             <p className="inline-block text-xs font-semibold uppercase tracking-widest text-[#0B1F3A] border-b-2 border-[#C9A227] pb-0.5">
               Administrator Console
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#0B1F3A] mt-2">
-              TEEKAY CBT Management
+              TEEKAY EDUCATIONAL CONSULT
             </h1>
             <p className="text-xs text-[#334155] mt-1">
-              Signed in as {adminProfile?.full_name || 'Administrator'} ({adminProfile?.email})
+              CBT Management · Signed in as {adminProfile?.full_name || 'Administrator'} ({adminProfile?.email})
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-[#334155] font-mono tabular-nums">
             <div>
-              <span className="text-[#334155] font-sans font-medium block">Registered Students</span>
+              <span className="text-[#334155] font-sans font-medium block">Students</span>
               <span className="text-lg font-bold text-[#0B1F3A]">{students.length}</span>
             </div>
             <div>
-              <span className="text-[#334155] font-sans font-medium block">Courses</span>
-              <span className="text-lg font-bold text-[#0B1F3A]">{courses.length} / 4</span>
+              <span className="text-[#334155] font-sans font-medium block">In Progress</span>
+              <span className="text-lg font-bold text-[#0B1F3A]">{inProgressCount}</span>
             </div>
             <div>
-              <span className="text-[#334155] font-sans font-medium block">Submissions</span>
-              <span className="text-lg font-bold text-[#0B1F3A]">{submittedCount}</span>
+              <span className="text-[#334155] font-sans font-medium block">Submitted</span>
+              <span className="text-lg font-bold text-[#0B1F3A]">{submittedStudentsCount}</span>
+            </div>
+            <div>
+              <span className="text-[#334155] font-sans font-medium block">Flagged</span>
+              <span className={`text-lg font-bold ${flaggedCount > 0 ? 'text-red-700' : 'text-[#0B1F3A]'}`}>
+                {flaggedCount}
+              </span>
             </div>
             <div>
               <span className="text-[#334155] font-sans font-medium block">Results Released</span>
@@ -97,10 +183,7 @@ export function AdminDashboardPage() {
                 : 'text-[#334155] hover:text-[#0B1F3A] hover:bg-white'
             }`}
           >
-            <BookOpen
-              className={`w-4 h-4 ${activeTab === 'courses' ? 'text-[#C9A227]' : 'text-[#C9A227]'}`}
-              aria-hidden="true"
-            />
+            <BookOpen className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
             <span>Courses & Timing</span>
           </button>
 
@@ -132,6 +215,21 @@ export function AdminDashboardPage() {
 
           <button
             type="button"
+            onClick={() => setActiveTab('monitoring')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              activeTab === 'monitoring'
+                ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                : 'text-[#334155] hover:text-[#0B1F3A] hover:bg-white'
+            }`}
+          >
+            <Activity className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
+            <span>
+              Exam Monitoring{flaggedCount > 0 ? ` (${flaggedCount})` : ''}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('submissions')}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
               activeTab === 'submissions'
@@ -150,17 +248,36 @@ export function AdminDashboardPage() {
         ) : (
           <>
             {activeTab === 'courses' && (
-              <CoursesTab courses={courses} settings={settings} onRefresh={loadAll} />
+              <CoursesTab courses={courses} settings={settings} onRefresh={() => loadAll(false)} />
             )}
-            {activeTab === 'questions' && <QuestionsTab courses={courses} onRefresh={loadAll} />}
-            {activeTab === 'students' && <StudentsTab students={students} onRefresh={loadAll} />}
+            {activeTab === 'questions' && (
+              <QuestionsTab courses={courses} onRefresh={() => loadAll(false)} />
+            )}
+            {activeTab === 'students' && (
+              <StudentsTab students={students} onRefresh={() => loadAll(false)} />
+            )}
+            {activeTab === 'monitoring' && (
+              <MonitoringTab
+                students={students}
+                courses={courses}
+                sessions={sessions}
+                violations={violations}
+                maxViolations={maxViolations}
+                initialStudentFilter={inspectStudentId}
+                onClearInitialFilter={() => setInspectStudentId(null)}
+                onRefresh={() => loadAll(true)}
+              />
+            )}
             {activeTab === 'submissions' && (
               <SubmissionsTab
                 students={students}
                 courses={courses}
                 attempts={attempts}
                 results={results}
-                onRefresh={loadAll}
+                sessions={sessions}
+                violations={violations}
+                onInspectViolations={handleInspectViolations}
+                onRefresh={() => loadAll(true)}
               />
             )}
           </>

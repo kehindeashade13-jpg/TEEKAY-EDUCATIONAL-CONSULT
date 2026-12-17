@@ -65,7 +65,7 @@ export function AdminLoginPage() {
             <div>
               <h1 className="text-2xl font-bold text-[#0B1F3A]">Admin Login</h1>
               <p className="text-xs text-[#334155] mt-0.5">
-                Authorized examination administrators only
+                Authorized TEEKAY EDUCATIONAL CONSULT administrators only
               </p>
             </div>
           </div>
@@ -91,7 +91,7 @@ export function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@teekayconsult.com"
+                placeholder="admin@teekayeducationalconsult.com"
                 className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#0B1F3A]"
               />
             </div>
