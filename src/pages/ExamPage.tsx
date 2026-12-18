@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -41,7 +41,7 @@ interface CompletedState {
   status: 'submitted' | 'auto_submitted';
   reason: 'time_expired' | 'violations' | 'admin' | null;
   violationCount: number;
-  maxViolations: number;
+  maxViolations: number | null;
 }
 
 interface WarningModalState {
@@ -72,6 +72,7 @@ function exitFullscreenSafely() {
 
 export function ExamPage() {
   const { studentProfile, session: authSession } = useAuth();
+  const { examId, courseId: routeCourseId } = useParams<{ examId: string; courseId?: string }>();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -89,7 +90,7 @@ export function ExamPage() {
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [courseRemainingMap, setCourseRemainingMap] = useState<Record<string, number>>({});
   const [violationCount, setViolationCount] = useState<number>(0);
-  const [maxViolations, setMaxViolations] = useState<number>(3);
+  const [maxViolations, setMaxViolations] = useState<number | null>(3);
 
   const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [submitting, setSubmitting] = useState(false);
@@ -143,7 +144,7 @@ export function ExamPage() {
   const offlineSinceRef = useRef<number | null>(null);
   const offlineViolationQueueRef = useRef<QueuedOfflineViolation[]>([]);
   const violationCountRef = useRef<number>(0);
-  const maxViolationsRef = useRef<number>(3);
+  const maxViolationsRef = useRef<number | null>(3);
 
   useEffect(() => {
     examDataRef.current = examData;
@@ -302,7 +303,9 @@ export function ExamPage() {
     if (error || !hb) return;
 
     if (typeof hb.violation_count === 'number') setViolationCount(hb.violation_count);
-    if (typeof hb.max_violations === 'number') setMaxViolations(hb.max_violations);
+    if (hb.max_violations === null || typeof hb.max_violations === 'number') {
+      setMaxViolations(hb.max_violations);
+    }
 
     if (hb.status && hb.status !== 'in_progress') {
       finalizeCompleted(
@@ -429,7 +432,9 @@ export function ExamPage() {
       const parsed = res as RecordViolationResponse;
 
       if (typeof parsed.violation_count === 'number') setViolationCount(parsed.violation_count);
-      if (typeof parsed.max_violations === 'number') setMaxViolations(parsed.max_violations);
+      if (parsed.max_violations === null || typeof parsed.max_violations === 'number') {
+        setMaxViolations(parsed.max_violations);
+      }
 
       if (parsed.auto_submitted || parsed.status !== 'in_progress') {
         finalizeCompleted(
@@ -538,16 +543,24 @@ export function ExamPage() {
     [finalizeCompleted, flushAllAnswersToServer]
   );
 
-  // 1. Initialize or resume the single-sitting session once on mount
+  // 1. Initialize or resume the exam session once on mount
   useEffect(() => {
     if (!supabase || initializedRef.current) return;
+    if (!examId) {
+      setLoading(false);
+      setLoadError('No examination selected. Please return to your dashboard.');
+      return;
+    }
     initializedRef.current = true;
     let mounted = true;
 
     (async () => {
       setLoading(true);
       setLoadError(null);
-      const { data, error } = await supabase.rpc('start_or_resume_session');
+      const { data, error } = await supabase.rpc('start_or_resume_exam_session', {
+        p_exam_id: examId,
+        p_course_id: routeCourseId || null,
+      });
       if (!mounted) return;
       setLoading(false);
 
@@ -574,7 +587,9 @@ export function ExamPage() {
       setExamData(payload);
       examDataRef.current = payload;
       setViolationCount(payload.violation_count || 0);
-      setMaxViolations(payload.max_violations || 3);
+      setMaxViolations(
+        payload.max_violations === undefined ? 3 : payload.max_violations
+      );
 
       const initialAnswers: Record<string, Record<string, OptionKey | null>> = {};
       const initialFlags: Record<string, Record<string, boolean>> = {};
@@ -666,7 +681,7 @@ export function ExamPage() {
         // Ignore storage errors
       }
 
-      if (payload.is_resumed && supabase) {
+      if (payload.is_resumed && (payload.is_sitting || payload.monitor_tab_switching) && supabase) {
         const { data: closeRes } = await supabase.rpc('close_open_exam_violations', {
           p_session_id: payload.session_id,
           p_event_types: ['page_close', 'page_reload', 'tab_switch', 'window_blur', 'window_minimize'],
@@ -699,7 +714,9 @@ export function ExamPage() {
           if (recRes) {
             const parsed = recRes as RecordViolationResponse;
             if (typeof parsed.violation_count === 'number') setViolationCount(parsed.violation_count);
-            if (typeof parsed.max_violations === 'number') setMaxViolations(parsed.max_violations);
+            if (parsed.max_violations === null || typeof parsed.max_violations === 'number') {
+              setMaxViolations(parsed.max_violations);
+            }
             if (parsed.auto_submitted || parsed.status !== 'in_progress') {
               finalizeCompleted(
                 {
@@ -729,7 +746,7 @@ export function ExamPage() {
         initializedRef.current = false;
       }
     };
-  }, [finalizeCompleted, flushAllAnswersToServer, syncCourseClock, syncSessionClock]);
+  }, [examId, finalizeCompleted, flushAllAnswersToServer, routeCourseId, syncCourseClock, syncSessionClock]);
 
   // 2. Continuous countdown timer (NEVER pauses on tab switch, sleep, or clock rollback)
   useEffect(() => {
@@ -780,8 +797,9 @@ export function ExamPage() {
   useEffect(() => {
     if (!examData || completed) return;
     const sessionId = examData.session_id;
+    const monitoringOn = Boolean(examData.is_sitting || examData.monitor_tab_switching);
 
-    // Lock browser back button
+    // Lock browser back button in BOTH modes
     window.history.pushState({ examLock: true, sessionId }, '', window.location.href);
 
     const handlePopState = () => {
@@ -791,7 +809,7 @@ export function ExamPage() {
     };
 
     const handleVisibilityChange = () => {
-      if (completedRef.current || submittingRef.current) return;
+      if (!monitoringOn || completedRef.current || submittingRef.current) return;
       if (document.hidden) {
         if (blurTimeoutRef.current) {
           window.clearTimeout(blurTimeoutRef.current);
@@ -812,7 +830,7 @@ export function ExamPage() {
     };
 
     const handleWindowBlur = () => {
-      if (completedRef.current || submittingRef.current || enteringFullscreenRef.current) return;
+      if (!monitoringOn || completedRef.current || submittingRef.current || enteringFullscreenRef.current) return;
       if (blurTimeoutRef.current) window.clearTimeout(blurTimeoutRef.current);
       blurTimeoutRef.current = window.setTimeout(() => {
         if (
@@ -832,12 +850,13 @@ export function ExamPage() {
         window.clearTimeout(blurTimeoutRef.current);
         blurTimeoutRef.current = null;
       }
-      if (!completedRef.current && !submittingRef.current && activeAwayRef.current) {
+      if (monitoringOn && !completedRef.current && !submittingRef.current && activeAwayRef.current) {
         handleReturnFromLeave(['tab_switch', 'window_blur', 'window_minimize']);
       }
     };
 
     const handleFullscreenChange = () => {
+      if (!monitoringOn) return;
       const nowFs = Boolean(document.fullscreenElement);
       setIsFullscreen(nowFs);
       if (nowFs) {
@@ -855,7 +874,7 @@ export function ExamPage() {
     };
 
     const handlePageHide = () => {
-      if (completedRef.current || submittingRef.current) return;
+      if (!monitoringOn || completedRef.current || submittingRef.current) return;
       pageHideFiredRef.current = true;
       try {
         sessionStorage.setItem(RELOAD_STORAGE_KEY, sessionId);
@@ -908,65 +927,67 @@ export function ExamPage() {
       if (completedRef.current) return;
       setSaveState('saved');
 
-      // Record internet drop as an event (does not count toward leave strike limit on server)
-      await supabase.rpc('record_exam_violation', {
-        p_session_id: data.session_id,
-        p_event_type: 'offline_disconnect',
-        p_description: `Internet connection lost for ${formatDurationAway(offlineSecs)} and reconnected`,
-        p_course_id: activeCourseIdRef.current || null,
-        p_duration_seconds: offlineSecs,
-      });
-
-      // Flush any leave events that occurred while offline
-      const queued = [...offlineViolationQueueRef.current];
-      offlineViolationQueueRef.current = [];
-      let flushedAnyOffline = false;
-      for (const item of queued) {
-        flushedAnyOffline = true;
-        const durNote =
-          typeof item.durationSeconds === 'number'
-            ? ` (occurred while offline, away ~${formatDurationAway(item.durationSeconds)})`
-            : ' (occurred while offline)';
-        const { data: res } = await supabase.rpc('record_exam_violation', {
+      if (monitoringOn) {
+        await supabase.rpc('record_exam_violation', {
           p_session_id: data.session_id,
-          p_event_type: item.eventType,
-          p_description: `${item.description}${durNote}`,
-          p_course_id: item.courseId,
+          p_event_type: 'offline_disconnect',
+          p_description: `Internet connection lost for ${formatDurationAway(offlineSecs)} and reconnected`,
+          p_course_id: activeCourseIdRef.current || null,
+          p_duration_seconds: offlineSecs,
         });
-        if (res?.auto_submitted) {
-          finalizeCompleted(
-            {
-              status: 'auto_submitted',
-              reason: res.auto_submit_reason || 'violations',
-              violationCount: res.violation_count ?? violationCountRef.current,
-              maxViolations: res.max_violations ?? maxViolationsRef.current,
-            },
-            data.session_id
-          );
-          return;
+
+        const queued = [...offlineViolationQueueRef.current];
+        offlineViolationQueueRef.current = [];
+        let flushedAnyOffline = false;
+        for (const item of queued) {
+          flushedAnyOffline = true;
+          const durNote =
+            typeof item.durationSeconds === 'number'
+              ? ` (occurred while offline, away ~${formatDurationAway(item.durationSeconds)})`
+              : ' (occurred while offline)';
+          const { data: res } = await supabase.rpc('record_exam_violation', {
+            p_session_id: data.session_id,
+            p_event_type: item.eventType,
+            p_description: `${item.description}${durNote}`,
+            p_course_id: item.courseId,
+          });
+          if (res?.auto_submitted) {
+            finalizeCompleted(
+              {
+                status: 'auto_submitted',
+                reason: res.auto_submit_reason || 'violations',
+                violationCount: res.violation_count ?? violationCountRef.current,
+                maxViolations: res.max_violations ?? maxViolationsRef.current,
+              },
+              data.session_id
+            );
+            return;
+          }
         }
-      }
 
-      if (flushedAnyOffline && !document.hidden && document.hasFocus()) {
-        const closeTypes: ViolationEventType[] = ['tab_switch', 'window_blur', 'window_minimize'];
-        if (document.fullscreenElement) closeTypes.push('fullscreen_exit');
-        await supabase.rpc('close_open_exam_violations', {
-          p_session_id: data.session_id,
-          p_event_types: closeTypes,
-          p_rename_close_to_reload: false,
-        });
+        if (flushedAnyOffline && !document.hidden && document.hasFocus()) {
+          const closeTypes: ViolationEventType[] = ['tab_switch', 'window_blur', 'window_minimize'];
+          if (document.fullscreenElement) closeTypes.push('fullscreen_exit');
+          await supabase.rpc('close_open_exam_violations', {
+            p_session_id: data.session_id,
+            p_event_types: closeTypes,
+            p_rename_close_to_reload: false,
+          });
+        }
       }
 
       await runHeartbeat();
     };
 
     window.addEventListener('popstate', handlePopState);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('blur', handleWindowBlur);
-    window.addEventListener('focus', handleWindowFocus);
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    if (monitoringOn) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('blur', handleWindowBlur);
+      window.addEventListener('focus', handleWindowFocus);
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      window.addEventListener('pagehide', handlePageHide);
+    }
     window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('pagehide', handlePageHide);
     document.addEventListener('copy', handleBlockClipboard);
     document.addEventListener('cut', handleBlockClipboard);
     document.addEventListener('paste', handleBlockClipboard);
@@ -980,12 +1001,14 @@ export function ExamPage() {
       if (blurTimeoutRef.current) window.clearTimeout(blurTimeoutRef.current);
       if (noticeTimeoutRef.current) window.clearTimeout(noticeTimeoutRef.current);
       window.removeEventListener('popstate', handlePopState);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('blur', handleWindowBlur);
-      window.removeEventListener('focus', handleWindowFocus);
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      if (monitoringOn) {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('blur', handleWindowBlur);
+        window.removeEventListener('focus', handleWindowFocus);
+        document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        window.removeEventListener('pagehide', handlePageHide);
+      }
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('pagehide', handlePageHide);
       document.removeEventListener('copy', handleBlockClipboard);
       document.removeEventListener('cut', handleBlockClipboard);
       document.removeEventListener('paste', handleBlockClipboard);
@@ -995,8 +1018,7 @@ export function ExamPage() {
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('online', handleOnline);
 
-      // If unmounted via an unexpected SPA navigation while still in progress, log leave event
-      if (!completedRef.current && !submittingRef.current && !pageHideFiredRef.current) {
+      if (monitoringOn && !completedRef.current && !submittingRef.current && !pageHideFiredRef.current) {
         try {
           localStorage.setItem(leaveStorageKey(sessionId), JSON.stringify({ at: Date.now() }));
         } catch {
@@ -1198,10 +1220,10 @@ export function ExamPage() {
             </h1>
             <p className="text-base text-[#334155] leading-relaxed">
               {isViolationSubmit
-                ? `Your examination was automatically submitted because you reached the maximum limit of ${completed.maxViolations} recorded leave violations. All saved answers have been recorded.`
+                ? `Your examination was automatically submitted because you reached the maximum limit of ${completed.maxViolations ?? 3} recorded leave violations. All saved answers have been recorded.`
                 : isTimeSubmit
-                  ? 'Your examination timer reached zero and all saved answers across your courses were automatically submitted.'
-                  : 'Your examination has been submitted successfully across all courses.'}
+                  ? 'Your examination timer reached zero and all saved answers were automatically submitted.'
+                  : 'Your examination has been submitted successfully.'}
             </p>
             <p className="text-sm font-medium text-[#0B1F3A]">
               Results will be available once released by the administrator.
@@ -1245,7 +1267,9 @@ export function ExamPage() {
     (c, idx) => idx > activeCourseIdx && courseStatuses[c.course_id] === 'in_progress'
   );
   const anyOpenCourse = examData.courses.find((c) => courseStatuses[c.course_id] === 'in_progress');
-  const needsFullscreenGate = fullscreenSupported && !fullscreenUnavailable && !isFullscreen && !warningModal.open;
+  const monitoringEnabled = Boolean(examData.is_sitting || examData.monitor_tab_switching);
+  const needsFullscreenGate =
+    monitoringEnabled && fullscreenSupported && !fullscreenUnavailable && !isFullscreen && !warningModal.open;
 
   return (
     <BrandShell hideFooter lockNavigation>
@@ -1284,11 +1308,22 @@ export function ExamPage() {
                     <span>Offline · Saved locally</span>
                   </span>
                 )}
-                {violationCount > 0 && (
+                <span
+                  className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                    examData.is_sitting
+                      ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
+                      : 'bg-white text-[#0B1F3A] border-[#0B1F3A]/40'
+                  }`}
+                >
+                  {examData.is_sitting ? 'Sitting Exam' : 'Flexible Exam'}
+                </span>
+                {monitoringEnabled && violationCount > 0 && (
                   <span className="text-red-700 font-semibold inline-flex items-center gap-1">
                     <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>
-                      Warnings: {violationCount} / {maxViolations}
+                      {maxViolations !== null
+                        ? `Warnings: ${violationCount} / ${maxViolations}`
+                        : `Logged Leaves: ${violationCount}`}
                     </span>
                   </span>
                 )}
@@ -1323,34 +1358,36 @@ export function ExamPage() {
             </div>
           </div>
 
-          {/* 4-Course Switcher Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pt-2 border-t border-[#E2E8F0]">
-            {examData.courses.map((course) => {
-              const isActive = course.course_id === activeCourse.course_id;
-              const isLocked = courseStatuses[course.course_id] !== 'in_progress';
-              const answered = courseStats.byCourse[course.course_id] || 0;
-              return (
-                <button
-                  key={course.course_id}
-                  type="button"
-                  onClick={() => handleSelectCourse(course)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
-                      : isLocked
-                        ? 'bg-white border border-[#E2E8F0] text-[#334155] opacity-75'
-                        : 'bg-white border border-[#E2E8F0] text-[#0B1F3A] hover:border-[#0B1F3A]'
-                  }`}
-                >
-                  {isLocked && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                  <span className="font-mono">{course.code}</span>
-                  <span className={isActive ? 'text-white/90 font-mono' : 'text-[#334155] font-mono'}>
-                    ({answered}/{course.questions.length})
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {/* Course Switcher Tabs (only shown when exam has multiple courses) */}
+          {examData.courses.length > 1 && (
+            <div className="flex items-center gap-2 overflow-x-auto pt-2 border-t border-[#E2E8F0]">
+              {examData.courses.map((course) => {
+                const isActive = course.course_id === activeCourse.course_id;
+                const isLocked = courseStatuses[course.course_id] !== 'in_progress';
+                const answered = courseStats.byCourse[course.course_id] || 0;
+                return (
+                  <button
+                    key={course.course_id}
+                    type="button"
+                    onClick={() => handleSelectCourse(course)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'
+                        : isLocked
+                          ? 'bg-white border border-[#E2E8F0] text-[#334155] opacity-75'
+                          : 'bg-white border border-[#E2E8F0] text-[#0B1F3A] hover:border-[#0B1F3A]'
+                    }`}
+                  >
+                    {isLocked && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                    <span className="font-mono">{course.code}</span>
+                    <span className={isActive ? 'text-white/90 font-mono' : 'text-[#334155] font-mono'}>
+                      ({answered}/{course.questions.length})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Inline Offline / Fullscreen / Blocked Action Notices */}
@@ -1627,7 +1664,7 @@ export function ExamPage() {
               onClick={() => setConfirmSubmitOpen(true)}
               className="w-full py-3 px-4 rounded-md bg-[#0B1F3A] text-white font-semibold text-sm hover:bg-[#143159] cursor-pointer"
             >
-              Finish & Submit Entire Exam
+              {examData.courses.length > 1 ? 'Finish & Submit Entire Exam' : 'Finish & Submit Exam'}
             </button>
           </aside>
         </div>
@@ -1669,7 +1706,9 @@ export function ExamPage() {
                 <p className="text-xs font-mono font-semibold">
                   {warningModal.recording
                     ? 'Recording violation...'
-                    : `Violation ${Math.min(maxViolations, violationCount + (isOnline ? 0 : warningModal.offlinePendingCount || 0))} of ${maxViolations}`}
+                    : maxViolations !== null
+                      ? `Violation ${Math.min(maxViolations, violationCount + (isOnline ? 0 : warningModal.offlinePendingCount || 0))} of ${maxViolations}`
+                      : `Recorded event #${violationCount + (isOnline ? 0 : warningModal.offlinePendingCount || 0)} (log only)`}
                 </p>
               </div>
             </div>
@@ -1698,9 +1737,11 @@ export function ExamPage() {
             </div>
 
             <p className="text-xs text-red-700 font-medium">
-              {maxViolations - violationCount <= 1
-                ? 'Final warning: leaving the exam again will auto-submit your entire exam immediately.'
-                : `After ${maxViolations} recorded violations, your exam will be automatically submitted immediately.`}
+              {maxViolations === null
+                ? 'This event has been recorded and reported to the administrator.'
+                : maxViolations - violationCount <= 1
+                  ? 'Final warning: leaving the exam again will auto-submit your exam immediately.'
+                  : `After ${maxViolations} recorded violations, your exam will be automatically submitted immediately.`}
             </p>
 
             <div className="flex justify-end pt-1">
@@ -1722,14 +1763,18 @@ export function ExamPage() {
       {confirmSubmitOpen && (
         <div className="fixed inset-0 z-50 bg-[#0B1F3A]/65 flex items-center justify-center p-4">
           <div className="max-w-md w-full p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xl space-y-4">
-            <h3 className="text-lg font-bold text-[#0B1F3A]">Submit Entire Examination?</h3>
+            <h3 className="text-lg font-bold text-[#0B1F3A]">
+              {examData.courses.length > 1 ? 'Submit Entire Examination?' : 'Submit Examination?'}
+            </h3>
             <p className="text-sm text-[#334155]">
               You have answered{' '}
               <strong className="text-[#0B1F3A] font-mono">
                 {courseStats.totalAnswered} of {courseStats.totalQuestions}
               </strong>{' '}
-              total questions across all {examData.courses.length} courses. Once submitted, all courses
-              are locked and cannot be retaken.
+              total questions
+              {examData.courses.length > 1 ? ` across ${examData.courses.length} courses` : ''}.
+              Once submitted, {examData.courses.length > 1 ? 'all courses are' : 'this exam is'}{' '}
+              locked and cannot be retaken.
             </p>
 
             <div className="p-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] space-y-1.5 text-xs font-mono">
@@ -1763,7 +1808,11 @@ export function ExamPage() {
                 onClick={() => executeSubmit(false)}
                 className="px-4 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
-                {submitting ? 'Submitting...' : 'Confirm & Submit All'}
+                {submitting
+                  ? 'Submitting...'
+                  : examData.courses.length > 1
+                    ? 'Confirm & Submit All'
+                    : 'Confirm & Submit'}
               </button>
             </div>
           </div>

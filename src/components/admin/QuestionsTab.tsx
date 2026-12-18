@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { parseQuestionsFromFile, parseQuestionsFromText } from '../../lib/questionParser';
-import type { Course, OptionKey, ParsedQuestionDraft, Question } from '../../types/cbt';
+import { ACADEMIC_LEVELS, type AcademicLevel, type Course, type OptionKey, type ParsedQuestionDraft, type Question } from '../../types/cbt';
 
 const CUSTOM_COURSE_OPTION = '__CUSTOM_COURSE__';
 
@@ -26,9 +26,12 @@ type InputMode = 'single' | 'bulk' | 'file';
 export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
   const [selectedCourseId, setSelectedCourseId] = useState<string>(courses[0]?.id || '');
   const [isCustomCourseMode, setIsCustomCourseMode] = useState(false);
-  const [targetSlotCourseId, setTargetSlotCourseId] = useState<string>(courses[0]?.id || '');
+  const [customCourseLevel, setCustomCourseLevel] = useState<AcademicLevel>(
+    courses[0]?.level || '100L'
+  );
   const [customCourseCode, setCustomCourseCode] = useState('');
   const [customCourseTitle, setCustomCourseTitle] = useState('');
+  const [customCourseDuration, setCustomCourseDuration] = useState('30');
   const [savingCustomCourse, setSavingCustomCourse] = useState(false);
 
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -51,6 +54,22 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
   const [saving, setSaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<Question | null>(null);
+
+  useEffect(() => {
+    if (!isCustomCourseMode && courses.length > 0) {
+      const exists = courses.some((c) => c.id === selectedCourseId);
+      if (!exists) {
+        setSelectedCourseId(courses[0].id);
+      }
+    }
+  }, [courses, selectedCourseId, isCustomCourseMode]);
+
+  const coursesByLevel = ACADEMIC_LEVELS.map((lvl) => ({
+    level: lvl,
+    items: courses
+      .filter((c) => c.level === lvl)
+      .sort((a, b) => a.code.localeCompare(b.code)),
+  })).filter((g) => g.items.length > 0);
 
   const fetchQuestions = useCallback(async (courseId: string) => {
     if (!supabase || !courseId || courseId === CUSTOM_COURSE_OPTION) return;
@@ -88,10 +107,12 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
     setFeedback(null);
 
     if (value === CUSTOM_COURSE_OPTION) {
+      const current = courses.find((c) => c.id === selectedCourseId);
       setIsCustomCourseMode(true);
-      setTargetSlotCourseId(selectedCourseId || courses[0]?.id || '');
+      setCustomCourseLevel(current?.level || '100L');
       setCustomCourseCode('');
       setCustomCourseTitle('');
+      setCustomCourseDuration('30');
     } else {
       setIsCustomCourseMode(false);
       setSelectedCourseId(value);
@@ -105,38 +126,54 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
 
     const code = customCourseCode.trim().toUpperCase();
     const name = customCourseTitle.trim();
+    const duration = Math.max(1, Math.floor(Number(customCourseDuration) || 30));
     if (!code || !name) {
       setFeedback({ type: 'err', text: 'Please enter both a Course code and a Course title.' });
       return;
     }
 
-    const slotId = targetSlotCourseId || courses[0]?.id;
-    if (!slotId) return;
+    const dup = courses.find(
+      (c) => c.level === customCourseLevel && c.code.trim().toUpperCase() === code
+    );
+    if (dup) {
+      setSelectedCourseId(dup.id);
+      setIsCustomCourseMode(false);
+      setFeedback({
+        type: 'ok',
+        text: `${code} already exists under ${customCourseLevel} and has been selected.`,
+      });
+      return;
+    }
 
     setSavingCustomCourse(true);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('courses')
-      .update({
+      .insert({
+        level: customCourseLevel,
         code,
         name,
-        updated_at: new Date().toISOString(),
+        description: `${customCourseLevel} examination course`,
+        duration_minutes: duration,
+        course_number: 0,
+        is_active: true,
       })
-      .eq('id', slotId);
+      .select('id')
+      .single();
 
     setSavingCustomCourse(false);
-    if (error) {
-      setFeedback({ type: 'err', text: error.message });
+    if (error || !data) {
+      setFeedback({ type: 'err', text: error?.message || 'Could not add the new course.' });
       return;
     }
 
     await onRefresh();
-    setSelectedCourseId(slotId);
+    setSelectedCourseId(data.id);
     setIsCustomCourseMode(false);
     setCustomCourseCode('');
     setCustomCourseTitle('');
     setFeedback({
       type: 'ok',
-      text: `Course updated to ${code} – ${name}. Existing questions in this slot were preserved.`,
+      text: `Added ${code} – ${name} (${customCourseLevel}). You can now add questions to it or include it in an exam.`,
     });
   };
 
@@ -280,7 +317,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
           <div>
             <h2 className="text-base font-bold text-[#0B1F3A]">Select Course</h2>
             <p className="text-xs text-[#334155]">
-              Choose one of the 4 courses or type a different course code and title
+              Courses are grouped by academic level, or add a different course right from here.
             </p>
           </div>
           <select
@@ -289,10 +326,14 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
             onChange={(e) => handleCourseDropdownChange(e.target.value)}
             className="px-3.5 py-2.5 rounded-md bg-white border border-[#0B1F3A]/40 text-[#0B1F3A] font-medium text-sm focus:outline-none focus:border-[#0B1F3A]"
           >
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.code} – {c.name}
-              </option>
+            {coursesByLevel.map((group) => (
+              <optgroup key={group.level} label={group.level}>
+                {group.items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} – {c.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
             <option value={CUSTOM_COURSE_OPTION}>Type a different course…</option>
           </select>
@@ -304,25 +345,25 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
             onSubmit={handleSaveCustomCourse}
             className="pt-4 border-t border-[#E2E8F0] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
           >
-            <div className="md:col-span-3">
-              <label htmlFor="custom-course-slot" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
-                Course Slot (1–4)
+            <div className="md:col-span-2">
+              <label htmlFor="custom-course-level" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
+                Level
               </label>
               <select
-                id="custom-course-slot"
-                value={targetSlotCourseId}
-                onChange={(e) => setTargetSlotCourseId(e.target.value)}
+                id="custom-course-level"
+                value={customCourseLevel}
+                onChange={(e) => setCustomCourseLevel(e.target.value as AcademicLevel)}
                 className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
               >
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    Slot {c.course_number}: {c.code}
+                {ACADEMIC_LEVELS.map((lvl) => (
+                  <option key={lvl} value={lvl}>
+                    {lvl}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <label htmlFor="custom-course-code" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
                 Course Code
               </label>
@@ -352,6 +393,20 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
               />
             </div>
 
+            <div className="md:col-span-2">
+              <label htmlFor="custom-course-duration" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
+                Duration (mins)
+              </label>
+              <input
+                id="custom-course-duration"
+                type="number"
+                min={1}
+                value={customCourseDuration}
+                onChange={(e) => setCustomCourseDuration(e.target.value)}
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm font-mono focus:outline-none focus:border-[#0B1F3A]"
+              />
+            </div>
+
             <div className="md:col-span-2 flex gap-2">
               <button
                 type="submit"
@@ -359,7 +414,7 @@ export function QuestionsTab({ courses, onRefresh }: QuestionsTabProps) {
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#0B1F3A] text-white font-semibold text-xs hover:bg-[#143159] disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5 text-[#C9A227]" aria-hidden="true" />
-                <span>{savingCustomCourse ? 'Saving...' : 'Save Course'}</span>
+                <span>{savingCustomCourse ? 'Adding...' : 'Add Course'}</span>
               </button>
             </div>
           </form>

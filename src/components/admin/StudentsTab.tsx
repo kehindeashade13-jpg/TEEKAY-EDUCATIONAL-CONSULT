@@ -2,17 +2,26 @@ import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Edit3, KeyRound, Mail, Search, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
-import { ACADEMIC_LEVELS, type AcademicLevel, type StudentProfile } from '../../types/cbt';
+import {
+  ACADEMIC_LEVELS,
+  type AcademicLevel,
+  type Course,
+  type ExamAttempt,
+  type StudentProfile,
+} from '../../types/cbt';
 
 interface StudentsTabProps {
   students: StudentProfile[];
+  courses?: Course[];
+  attempts?: ExamAttempt[];
   onRefresh: () => Promise<void>;
 }
 
-export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
+export function StudentsTab({ students, courses = [], attempts = [], onRefresh }: StudentsTabProps) {
   const { session } = useAuth();
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('ALL');
+  const [courseFilter, setCourseFilter] = useState<string>('ALL');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [editStudent, setEditStudent] = useState<StudentProfile | null>(null);
@@ -28,15 +37,27 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
   const [deleteTarget, setDeleteTarget] = useState<StudentProfile | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const courseOptions = courses
+    .filter((c) => levelFilter === 'ALL' || c.level === levelFilter)
+    .sort((a, b) => (a.level === b.level ? a.code.localeCompare(b.code) : a.level.localeCompare(b.level)));
+
   const filtered = students.filter((s) => {
     const matchesLevel = levelFilter === 'ALL' || s.level === levelFilter;
+    let matchesCourse = true;
+    if (courseFilter !== 'ALL') {
+      const selectedCourse = courses.find((c) => c.id === courseFilter);
+      const hasAttempt = attempts.some(
+        (a) => a.student_id === s.id && a.course_id === courseFilter
+      );
+      matchesCourse = Boolean(hasAttempt || (selectedCourse && s.level === selectedCourse.level));
+    }
     const q = search.trim().toLowerCase();
     const matchesSearch =
       !q ||
       s.full_name.toLowerCase().includes(q) ||
       s.matric_number.toLowerCase().includes(q) ||
       s.email.toLowerCase().includes(q);
-    return matchesLevel && matchesSearch;
+    return matchesLevel && matchesCourse && matchesSearch;
   });
 
   const openEdit = (s: StudentProfile) => {
@@ -177,17 +198,35 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
         </div>
       )}
 
-      {/* Search & Level Filter */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by full name, matric number, or Gmail..."
-            className="w-full pl-10 pr-3.5 py-2.5 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm placeholder-[#64748B] focus:outline-none focus:border-[#0B1F3A]"
-          />
+      {/* Search, Level & Course Filter */}
+      <div className="flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row gap-3 flex-1">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by full name, matric number, or Gmail..."
+              className="w-full pl-10 pr-3.5 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm placeholder-[#64748B] focus:outline-none focus:border-[#0B1F3A]"
+            />
+          </div>
+
+          {courses.length > 0 && (
+            <select
+              aria-label="Filter students by course"
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+              className="px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
+            >
+              <option value="ALL">All Courses</option>
+              {courseOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code} – {c.name} ({c.level})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-[#E2E8F0] overflow-x-auto">
@@ -195,7 +234,10 @@ export function StudentsTab({ students, onRefresh }: StudentsTabProps) {
             <button
               key={lvl}
               type="button"
-              onClick={() => setLevelFilter(lvl)}
+              onClick={() => {
+                setLevelFilter(lvl);
+                setCourseFilter('ALL');
+              }}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 levelFilter === lvl
                   ? 'bg-[#0B1F3A] text-white border-b-2 border-[#C9A227]'

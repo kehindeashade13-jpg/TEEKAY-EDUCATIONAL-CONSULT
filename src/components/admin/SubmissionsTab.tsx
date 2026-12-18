@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Eye, EyeOff, Search } from 'lucide-react';
 import { csvCell } from '../../lib/examFormat';
 import { supabase } from '../../lib/supabase';
@@ -6,6 +6,8 @@ import {
   ACADEMIC_LEVELS,
   type Course,
   type ExamAttempt,
+  type ExamCourseLink,
+  type ExamRecord,
   type ExamResultRow,
   type ExamSessionRecord,
   type ExamViolationRecord,
@@ -15,6 +17,8 @@ import {
 interface SubmissionsTabProps {
   students: StudentProfile[];
   courses: Course[];
+  exams: ExamRecord[];
+  examCourses: ExamCourseLink[];
   attempts: ExamAttempt[];
   results: ExamResultRow[];
   sessions: ExamSessionRecord[];
@@ -26,6 +30,7 @@ interface SubmissionsTabProps {
 export function SubmissionsTab({
   students,
   courses,
+  exams,
   attempts,
   results,
   sessions,
@@ -35,14 +40,43 @@ export function SubmissionsTab({
 }: SubmissionsTabProps) {
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('ALL');
+  const [courseFilter, setCourseFilter] = useState<string>('ALL');
+  const [examFilter, setExamFilter] = useState<string>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const sessionByStudent = useMemo(() => {
-    const map: Record<string, ExamSessionRecord> = {};
-    for (const s of sessions) map[s.student_id] = s;
-    return map;
-  }, [sessions]);
+  const courseOptions = useMemo(() => {
+    return courses
+      .filter((c) => levelFilter === 'ALL' || c.level === levelFilter)
+      .sort((a, b) => (a.level === b.level ? a.code.localeCompare(b.code) : a.level.localeCompare(b.level)));
+  }, [courses, levelFilter]);
+
+  const examOptions = useMemo(() => {
+    return exams.filter((e) => levelFilter === 'ALL' || e.level === levelFilter);
+  }, [exams, levelFilter]);
+
+  useEffect(() => {
+    if (courseFilter !== 'ALL' && !courseOptions.some((c) => c.id === courseFilter)) {
+      setCourseFilter('ALL');
+    }
+    if (examFilter !== 'ALL' && !examOptions.some((e) => e.id === examFilter)) {
+      setExamFilter('ALL');
+    }
+  }, [courseFilter, courseOptions, examFilter, examOptions]);
+
+  const visibleCourses = useMemo(() => {
+    if (courseFilter !== 'ALL') {
+      return courses.filter((c) => c.id === courseFilter);
+    }
+    if (levelFilter !== 'ALL') {
+      return courses
+        .filter((c) => c.level === levelFilter)
+        .sort((a, b) => a.code.localeCompare(b.code));
+    }
+    return [...courses].sort((a, b) =>
+      a.level === b.level ? a.code.localeCompare(b.code) : a.level.localeCompare(b.level)
+    );
+  }, [courseFilter, courses, levelFilter]);
 
   const violationCountByStudent = useMemo(() => {
     const map: Record<string, number> = {};
@@ -54,16 +88,54 @@ export function SubmissionsTab({
     return map;
   }, [violations]);
 
-  const filtered = students.filter((s) => {
-    const matchesLevel = levelFilter === 'ALL' || s.level === levelFilter;
+  const autoViolStudentSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of sessions) {
+      if (s.status === 'auto_submitted' && s.auto_submit_reason === 'violations') {
+        set.add(s.student_id);
+      }
+    }
+    return set;
+  }, [sessions]);
+
+  const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      s.full_name.toLowerCase().includes(q) ||
-      s.matric_number.toLowerCase().includes(q) ||
-      s.email.toLowerCase().includes(q);
-    return matchesLevel && matchesSearch;
-  });
+    const targetCourse = courseFilter !== 'ALL' ? courses.find((c) => c.id === courseFilter) : null;
+    const targetExam = examFilter !== 'ALL' ? exams.find((e) => e.id === examFilter) : null;
+
+    return students.filter((s) => {
+      if (levelFilter !== 'ALL' && s.level !== levelFilter) return false;
+      if (targetCourse && s.level !== targetCourse.level) return false;
+      if (targetExam && s.level !== targetExam.level) return false;
+      if (
+        q &&
+        !s.full_name.toLowerCase().includes(q) &&
+        !s.matric_number.toLowerCase().includes(q) &&
+        !s.email.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [courseFilter, courses, examFilter, exams, levelFilter, search, students]);
+
+  const getCourseOutcome = (studentId: string, courseId: string) => {
+    const resList = results.filter(
+      (r) =>
+        r.student_id === studentId &&
+        r.course_id === courseId &&
+        (examFilter === 'ALL' || r.exam_id === examFilter)
+    );
+    const attList = attempts.filter(
+      (a) =>
+        a.student_id === studentId &&
+        a.course_id === courseId &&
+        (examFilter === 'ALL' || a.exam_id === examFilter)
+    );
+    const latestRes = resList[resList.length - 1];
+    const latestAtt = attList[attList.length - 1];
+    return { res: latestRes, att: latestAtt };
+  };
 
   const handlePublishToggle = async (studentId: string | null, publish: boolean) => {
     if (!supabase) return;
@@ -96,28 +168,17 @@ export function SubmissionsTab({
       'Level',
       'Matric Number',
       'Gmail',
-      'Exam Status',
       'Violations',
-      ...courses.map((c) => `${c.code} (${c.name})`),
+      'Auto-Submitted (Violations)',
+      ...visibleCourses.map((c) => `${c.code} (${c.level})`),
       'Published',
     ];
 
     const lines = filtered.map((s) => {
-      const sess = sessionByStudent[s.id];
-      const vCount = sess?.violation_count ?? violationCountByStudent[s.id] ?? 0;
-      const statusLabel = !sess
-        ? 'Not Started'
-        : sess.status === 'in_progress'
-          ? 'In Progress'
-          : sess.status === 'submitted'
-            ? 'Submitted'
-            : sess.auto_submit_reason === 'violations'
-              ? 'Auto-Submitted (Violations)'
-              : 'Auto-Submitted (Time Expired)';
-
-      const courseScores = courses.map((c) => {
-        const res = results.find((r) => r.student_id === s.id && r.course_id === c.id);
-        const att = attempts.find((a) => a.student_id === s.id && a.course_id === c.id);
+      const vCount = violationCountByStudent[s.id] ?? 0;
+      const autoViol = autoViolStudentSet.has(s.id);
+      const courseScores = visibleCourses.map((c) => {
+        const { res, att } = getCourseOutcome(s.id, c.id);
         if (res) return `${res.score}/${res.total_questions} (${res.percentage}%)`;
         if (att?.status === 'in_progress') return 'In Progress';
         return 'Not Attempted';
@@ -127,8 +188,8 @@ export function SubmissionsTab({
         csvCell(s.level),
         csvCell(s.matric_number),
         csvCell(s.email),
-        csvCell(statusLabel),
         csvCell(vCount),
+        csvCell(autoViol ? 'Yes' : 'No'),
         ...courseScores.map((v) => csvCell(v)),
         csvCell(s.results_published ? 'Yes' : 'No'),
       ].join(',');
@@ -156,10 +217,10 @@ export function SubmissionsTab({
         </div>
       )}
 
-      {/* Bulk Publish Controls & Filter */}
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
-        <div className="flex flex-col sm:flex-row gap-3 flex-1">
-          <div className="relative flex-1 max-w-sm">
+      {/* Bulk Publish Controls & Filters */}
+      <div className="flex flex-col xl:flex-row gap-4 justify-between items-stretch xl:items-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 flex-1">
+          <div className="relative flex-1 min-w-[180px] max-w-xs">
             <Search
               className="w-4 h-4 text-[#C9A227] absolute left-3.5 top-1/2 -translate-y-1/2"
               aria-hidden="true"
@@ -174,6 +235,7 @@ export function SubmissionsTab({
           </div>
 
           <select
+            aria-label="Filter submissions by level"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
             className="px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
@@ -185,9 +247,39 @@ export function SubmissionsTab({
               </option>
             ))}
           </select>
+
+          <select
+            aria-label="Filter submissions by course"
+            value={courseFilter}
+            onChange={(e) => setCourseFilter(e.target.value)}
+            className="px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
+          >
+            <option value="ALL">All Courses</option>
+            {courseOptions.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} – {c.name} ({c.level})
+              </option>
+            ))}
+          </select>
+
+          {examOptions.length > 0 && (
+            <select
+              aria-label="Filter submissions by exam"
+              value={examFilter}
+              onChange={(e) => setExamFilter(e.target.value)}
+              className="px-3 py-2 rounded-md bg-white border border-[#E2E8F0] text-[#0B1F3A] text-sm focus:outline-none focus:border-[#0B1F3A]"
+            >
+              <option value="ALL">All Exams</option>
+              {examOptions.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.title} ({ex.is_sitting ? 'Sitting' : 'Flexible'})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             disabled={busyId === 'ALL'}
@@ -226,9 +318,12 @@ export function SubmissionsTab({
                 <th className="py-3.5 px-4">Candidate</th>
                 <th className="py-3.5 px-4">Level</th>
                 <th className="py-3.5 px-4">Matric No.</th>
-                {courses.map((c) => (
+                {visibleCourses.map((c) => (
                   <th key={c.id} className="py-3.5 px-4 text-right whitespace-nowrap">
                     {c.code}
+                    {levelFilter === 'ALL' && (
+                      <span className="block text-[10px] font-normal text-[#334155]">{c.level}</span>
+                    )}
                   </th>
                 ))}
                 <th className="py-3.5 px-4 text-right">Result Status</th>
@@ -237,16 +332,14 @@ export function SubmissionsTab({
             <tbody className="divide-y divide-[#E2E8F0] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={4 + courses.length} className="py-10 text-center text-[#334155]">
-                    No student submissions found.
+                  <td colSpan={4 + visibleCourses.length} className="py-10 text-center text-[#334155]">
+                    No student submissions match your filters.
                   </td>
                 </tr>
               ) : (
                 filtered.map((s) => {
-                  const sess = sessionByStudent[s.id];
-                  const vCount = sess?.violation_count ?? violationCountByStudent[s.id] ?? 0;
-                  const autoViol =
-                    sess?.status === 'auto_submitted' && sess.auto_submit_reason === 'violations';
+                  const vCount = violationCountByStudent[s.id] ?? 0;
+                  const autoViol = autoViolStudentSet.has(s.id);
 
                   return (
                     <tr key={s.id} className="hover:bg-[#F5F7FA]/70">
@@ -276,9 +369,8 @@ export function SubmissionsTab({
                       <td className="py-3 px-4 text-[#0B1F3A] font-semibold font-mono tabular-nums whitespace-nowrap">
                         {s.matric_number}
                       </td>
-                      {courses.map((c) => {
-                        const res = results.find((r) => r.student_id === s.id && r.course_id === c.id);
-                        const att = attempts.find((a) => a.student_id === s.id && a.course_id === c.id);
+                      {visibleCourses.map((c) => {
+                        const { res, att } = getCourseOutcome(s.id, c.id);
                         return (
                           <td
                             key={c.id}

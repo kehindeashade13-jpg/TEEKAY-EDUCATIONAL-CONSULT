@@ -55,6 +55,7 @@ export interface ExamSettings {
 export interface Course {
   id: string;
   course_number: number;
+  level: AcademicLevel;
   code: string;
   name: string;
   description: string;
@@ -64,9 +65,37 @@ export interface Course {
   is_active: boolean;
 }
 
+export interface ExamRecord {
+  id: string;
+  title: string;
+  level: AcademicLevel;
+  is_sitting: boolean;
+  monitor_tab_switching: boolean;
+  max_violations: number | null;
+  use_course_timers: boolean;
+  total_duration_minutes: number;
+  start_at: string | null;
+  end_at: string | null;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface ExamCourseLink {
+  id: string;
+  exam_id: string;
+  course_id: string;
+  duration_minutes: number;
+  start_at: string | null;
+  end_at: string | null;
+  sort_order: number;
+}
+
 export interface ExamSessionRecord {
   id: string;
   student_id: string;
+  exam_id: string | null;
+  course_id: string | null;
   started_at: string;
   expires_at: string;
   submitted_at: string | null;
@@ -74,7 +103,7 @@ export interface ExamSessionRecord {
   auto_submit_reason: 'time_expired' | 'violations' | 'admin' | null;
   active_course_id: string | null;
   violation_count: number;
-  max_violations_snapshot: number;
+  max_violations_snapshot: number | null;
   last_seen_at: string;
   created_at?: string;
   updated_at?: string;
@@ -82,6 +111,7 @@ export interface ExamSessionRecord {
 
 export interface ExamViolationRecord {
   id: string;
+  exam_id: string | null;
   session_id: string | null;
   student_id: string;
   attempt_id: string | null;
@@ -95,8 +125,11 @@ export interface ExamViolationRecord {
   created_at?: string;
 }
 
-export interface StudentCourseSummary extends Course {
+export interface StudentExamCourseItem extends Course {
+  exam_course_id: string;
+  sort_order: number;
   question_count: number;
+  session: ExamSessionRecord | null;
   attempt: {
     id: string;
     status: ExamStatus;
@@ -106,6 +139,11 @@ export interface StudentCourseSummary extends Course {
     elapsed_seconds?: number;
     auto_submit_reason?: AutoSubmitReason;
   } | null;
+}
+
+export interface StudentExamItem extends ExamRecord {
+  session: ExamSessionRecord | null;
+  courses: StudentExamCourseItem[];
 }
 
 export interface Question {
@@ -165,6 +203,10 @@ export interface SittingCoursePayload {
 export interface SittingSessionActivePayload {
   completed: false;
   is_resumed: boolean;
+  exam_id: string;
+  exam_title: string;
+  is_sitting: boolean;
+  monitor_tab_switching: boolean;
   session_id: string;
   status: 'in_progress';
   auto_submit_reason: null;
@@ -173,19 +215,22 @@ export interface SittingSessionActivePayload {
   server_now: string;
   active_course_id: string;
   violation_count: number;
-  max_violations: number;
+  max_violations: number | null;
   use_course_timers: boolean;
   courses: SittingCoursePayload[];
 }
 
 export interface SittingSessionCompletedPayload {
   completed: true;
+  exam_id?: string;
+  exam_title?: string;
+  is_sitting?: boolean;
   session_id: string;
   status: 'submitted' | 'auto_submitted';
   auto_submit_reason: 'time_expired' | 'violations' | 'admin' | null;
   submitted_at: string | null;
   violation_count: number;
-  max_violations: number;
+  max_violations: number | null;
 }
 
 export type SittingSessionPayload = SittingSessionActivePayload | SittingSessionCompletedPayload;
@@ -195,7 +240,7 @@ export interface RecordViolationResponse {
   deduplicated?: boolean;
   violation_id?: string | null;
   violation_count: number;
-  max_violations: number;
+  max_violations: number | null;
   counts_as_violation?: boolean;
   auto_submitted: boolean;
   status: ExamStatus;
@@ -206,6 +251,7 @@ export interface RecordViolationResponse {
 export interface ExamAttempt {
   id: string;
   session_id?: string | null;
+  exam_id?: string | null;
   student_id: string;
   course_id: string;
   started_at: string;
@@ -221,6 +267,7 @@ export interface ExamAttempt {
 export interface ExamResultRow {
   id: string;
   attempt_id: string;
+  exam_id?: string | null;
   student_id: string;
   course_id: string;
   score: number;

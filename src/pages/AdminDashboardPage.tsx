@@ -11,9 +11,10 @@ import { supabase } from '../lib/supabase';
 import type {
   Course,
   ExamAttempt,
+  ExamCourseLink,
+  ExamRecord,
   ExamResultRow,
   ExamSessionRecord,
-  ExamSettings,
   ExamViolationRecord,
   StudentProfile,
 } from '../types/cbt';
@@ -27,7 +28,8 @@ export function AdminDashboardPage() {
 
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<Course[]>([]);
-  const [settings, setSettings] = useState<ExamSettings | null>(null);
+  const [exams, setExams] = useState<ExamRecord[]>([]);
+  const [examCourses, setExamCourses] = useState<ExamCourseLink[]>([]);
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
   const [results, setResults] = useState<ExamResultRow[]>([]);
@@ -35,6 +37,7 @@ export function AdminDashboardPage() {
   const [violations, setViolations] = useState<ExamViolationRecord[]>([]);
 
   const realtimeDebounceRef = useRef<number | null>(null);
+  const configDebounceRef = useRef<number | null>(null);
 
   const loadLiveData = useCallback(async (sweepExpired = false) => {
     const client = supabase;
@@ -63,22 +66,27 @@ export function AdminDashboardPage() {
     if (violationsRes.data) setViolations(violationsRes.data as ExamViolationRecord[]);
   }, []);
 
+  const loadConfigData = useCallback(async () => {
+    const client = supabase;
+    if (!client) return;
+
+    const [coursesRes, examsRes, examCoursesRes] = await Promise.all([
+      client.from('courses').select('*').order('level', { ascending: true }).order('code', { ascending: true }),
+      client.from('exams').select('*').order('level', { ascending: true }).order('created_at', { ascending: false }),
+      client.from('exam_courses').select('*').order('sort_order', { ascending: true }),
+    ]);
+
+    if (coursesRes.data) setCourses(coursesRes.data as Course[]);
+    if (examsRes.data) setExams(examsRes.data as ExamRecord[]);
+    if (examCoursesRes.data) setExamCourses(examCoursesRes.data as ExamCourseLink[]);
+  }, []);
+
   const loadAll = useCallback(
     async (sweepExpired = false) => {
-      const client = supabase;
-      if (!client) return;
-
-      const [coursesRes, settingsRes] = await Promise.all([
-        client.from('courses').select('*').order('course_number', { ascending: true }),
-        client.from('exam_settings').select('*').eq('id', 1).single(),
-        loadLiveData(sweepExpired),
-      ]);
-
-      if (coursesRes.data) setCourses(coursesRes.data as Course[]);
-      if (settingsRes.data) setSettings(settingsRes.data as ExamSettings);
+      await Promise.all([loadConfigData(), loadLiveData(sweepExpired)]);
       setLoading(false);
     },
-    [loadLiveData]
+    [loadConfigData, loadLiveData]
   );
 
   useEffect(() => {
@@ -90,19 +98,29 @@ export function AdminDashboardPage() {
     const client = supabase;
     if (!client) return;
 
-    const scheduleReload = () => {
+    const scheduleLiveReload = () => {
       if (realtimeDebounceRef.current) window.clearTimeout(realtimeDebounceRef.current);
       realtimeDebounceRef.current = window.setTimeout(() => {
         loadLiveData(false);
       }, 350);
     };
 
+    const scheduleConfigReload = () => {
+      if (configDebounceRef.current) window.clearTimeout(configDebounceRef.current);
+      configDebounceRef.current = window.setTimeout(() => {
+        loadConfigData();
+      }, 500);
+    };
+
     const channel = client
       .channel('teekay-admin-live-monitoring')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_sessions' }, scheduleReload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_violations' }, scheduleReload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_attempts' }, scheduleReload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_sessions' }, scheduleLiveReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_violations' }, scheduleLiveReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_attempts' }, scheduleLiveReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, scheduleLiveReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exams' }, scheduleConfigReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'exam_courses' }, scheduleConfigReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, scheduleConfigReload)
       .subscribe();
 
     const pollInterval = window.setInterval(() => {
@@ -111,16 +129,19 @@ export function AdminDashboardPage() {
 
     return () => {
       if (realtimeDebounceRef.current) window.clearTimeout(realtimeDebounceRef.current);
+      if (configDebounceRef.current) window.clearTimeout(configDebounceRef.current);
       window.clearInterval(pollInterval);
       client.removeChannel(channel);
     };
-  }, [loadLiveData]);
+  }, [loadConfigData, loadLiveData]);
 
   const inProgressCount = sessions.filter((s) => s.status === 'in_progress').length;
-  const submittedStudentsCount = sessions.filter((s) => s.status !== 'in_progress').length;
-  const flaggedCount = sessions.filter((s) => s.violation_count > 0).length;
+  const submittedSessionsCount = sessions.filter((s) => s.status !== 'in_progress').length;
+  const flaggedStudentsSet = new Set(
+    sessions.filter((s) => s.violation_count > 0).map((s) => s.student_id)
+  );
+  const flaggedCount = flaggedStudentsSet.size;
   const publishedStudentsCount = students.filter((s) => s.results_published).length;
-  const maxViolations = settings?.max_violations ?? 3;
 
   const handleInspectViolations = (studentId: string) => {
     setInspectStudentId(studentId);
@@ -150,12 +171,16 @@ export function AdminDashboardPage() {
               <span className="text-lg font-bold text-[#0B1F3A]">{students.length}</span>
             </div>
             <div>
+              <span className="text-[#334155] font-sans font-medium block">Exams</span>
+              <span className="text-lg font-bold text-[#0B1F3A]">{exams.length}</span>
+            </div>
+            <div>
               <span className="text-[#334155] font-sans font-medium block">In Progress</span>
               <span className="text-lg font-bold text-[#0B1F3A]">{inProgressCount}</span>
             </div>
             <div>
               <span className="text-[#334155] font-sans font-medium block">Submitted</span>
-              <span className="text-lg font-bold text-[#0B1F3A]">{submittedStudentsCount}</span>
+              <span className="text-lg font-bold text-[#0B1F3A]">{submittedSessionsCount}</span>
             </div>
             <div>
               <span className="text-[#334155] font-sans font-medium block">Flagged</span>
@@ -184,7 +209,7 @@ export function AdminDashboardPage() {
             }`}
           >
             <BookOpen className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
-            <span>Courses & Timing</span>
+            <span>Courses & Exams</span>
           </button>
 
           <button
@@ -223,9 +248,7 @@ export function AdminDashboardPage() {
             }`}
           >
             <Activity className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
-            <span>
-              Exam Monitoring{flaggedCount > 0 ? ` (${flaggedCount})` : ''}
-            </span>
+            <span>Exam Monitoring{flaggedCount > 0 ? ` (${flaggedCount})` : ''}</span>
           </button>
 
           <button
@@ -243,26 +266,40 @@ export function AdminDashboardPage() {
         </div>
 
         {/* Active Tab Content */}
-        {loading || !settings ? (
+        {loading ? (
           <div className="py-16 text-center text-sm text-[#334155]">Loading administration data...</div>
         ) : (
           <>
             {activeTab === 'courses' && (
-              <CoursesTab courses={courses} settings={settings} onRefresh={() => loadAll(false)} />
+              <CoursesTab
+                courses={courses}
+                exams={exams}
+                examCourses={examCourses}
+                sessions={sessions}
+                attempts={attempts}
+                onRefresh={() => loadAll(false)}
+              />
             )}
             {activeTab === 'questions' && (
               <QuestionsTab courses={courses} onRefresh={() => loadAll(false)} />
             )}
             {activeTab === 'students' && (
-              <StudentsTab students={students} onRefresh={() => loadAll(false)} />
+              <StudentsTab
+                students={students}
+                courses={courses}
+                attempts={attempts}
+                onRefresh={() => loadAll(false)}
+              />
             )}
             {activeTab === 'monitoring' && (
               <MonitoringTab
                 students={students}
                 courses={courses}
+                exams={exams}
+                examCourses={examCourses}
                 sessions={sessions}
+                attempts={attempts}
                 violations={violations}
-                maxViolations={maxViolations}
                 initialStudentFilter={inspectStudentId}
                 onClearInitialFilter={() => setInspectStudentId(null)}
                 onRefresh={() => loadAll(true)}
@@ -272,6 +309,8 @@ export function AdminDashboardPage() {
               <SubmissionsTab
                 students={students}
                 courses={courses}
+                exams={exams}
+                examCourses={examCourses}
                 attempts={attempts}
                 results={results}
                 sessions={sessions}

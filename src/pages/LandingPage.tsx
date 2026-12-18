@@ -21,8 +21,9 @@ export function LandingPage() {
           <p className="mt-5 text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl mx-auto">
             Welcome to the official examination platform of{' '}
             <span className="text-[#0B1F3A] font-semibold">TEEKAY EDUCATIONAL CONSULT</span>.
-            Registered candidates complete all four timed, randomized courses in one supervised
-            sitting with automatic progress protection and verified administrative result release.
+            Registered candidates complete multiple timed, randomized courses across sitting or
+            flexible exam modes with automatic progress protection and verified administrative
+            result release.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -64,7 +65,7 @@ export function LandingPage() {
           <div className="mt-10 pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#334155]">
             <span>100L – 500L Candidates</span>
             <span aria-hidden="true" className="text-[#C9A227]">·</span>
-            <span>4 Core Courses</span>
+            <span>Multiple Timed Courses</span>
             <span aria-hidden="true" className="text-[#C9A227]">·</span>
             <span>Server-Enforced Timing</span>
             <span aria-hidden="true" className="text-[#C9A227]">·</span>
@@ -123,7 +124,7 @@ export function LandingPage() {
               04. Controlled Result Release
             </h3>
             <p className="mt-2 text-sm text-[#334155] leading-relaxed">
-              Scores remain sealed in the database until published by the administrator, then appear across all 4 courses on your Results page.
+              Scores remain sealed in the database until published by the administrator, then appear for every course in your exam on your Results page.
             </p>
           </div>
         </div>
